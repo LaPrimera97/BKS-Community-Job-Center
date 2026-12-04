@@ -44,8 +44,13 @@ exports.handler = async function (event) {
     if (formData.consent !== true) {
       return fail(400, 'Please accept the consent to submit your application.');
     }
-    if (!formData.gender) {
+    if (!['Male', 'Female'].includes(formData.gender)) {
       return fail(400, 'Please select your gender.');
+    }
+
+    const nameStr = formData.name.toString().trim();
+    if (nameStr.length > 100 || /[<>]/.test(nameStr)) {
+      return fail(400, 'Please enter a valid name.');
     }
 
     const idStr = formData.idNumber.toString().replace(/\D/g, '');
@@ -89,6 +94,9 @@ exports.handler = async function (event) {
     }
 
     const email = (formData.email || '').toString().toLowerCase().trim();
+    if (email && !/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(email)) {
+      return fail(400, 'Please enter a valid email address.');
+    }
 
     const { error: insertErr } = await supabase.from('applications').insert({
       name: formData.name.toString().trim(),

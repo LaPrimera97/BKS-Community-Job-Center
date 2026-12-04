@@ -964,7 +964,7 @@ footer .container { position: relative; z-index: 2; }
 <div id="bks-config"
   data-lat="-24.454"
   data-lng="30.033"
-  data-km="25"
+  data-km="15"
   style="display:none;"></div>
 
 <div class="loc-gate" id="locGate" role="dialog" aria-modal="true" aria-labelledby="locTitle">
@@ -1070,7 +1070,7 @@ footer .container { position: relative; z-index: 2; }
         <div class="principle"><dt data-i18n="vbMeritLabel">Merit-Based</dt><dd data-i18n="vbMeritTip">Selection is guided by qualifications, experience, and the requirements of the job — not by personal connections or random draws. BKS ensures the right people are seen for the right opportunities, strengthening both the community and the mine.</dd></div>
         <div class="principle"><dt data-i18n="vbPopiaLabel">Built Around POPIA</dt><dd data-i18n="vbPopiaTip">Your personal information — including your ID document and CV — is stored securely and handled in line with the Protection of Personal Information Act (POPIA). Your information is not shared with any mine or third party at this time.</dd></div>
         <div class="principle"><dt>Community-Led Governance</dt><dd>We are committed to meaningful stakeholder engagement — respecting traditional leadership, their structures, relevant communities, and all interested and affected parties in the candidate selection process.</dd></div>
-        <div class="principle"><dt>Regulatory &amp; Legislative Alignment</dt><dd>The BKS Portal is fully aligned with the Mineral and Petroleum Resources Development Act (MPRDA), Act No. 28 of 2002, and supports the Department of Mineral Resources and Energy (DMRE) regulatory framework — including Social and Labour Plan (SLP) obligations.</dd></div>
+        <div class="principle"><dt>Regulatory &amp; Legislative Alignment</dt><dd>The BKS Portal is designed to support the Mineral and Petroleum Resources Development Act (MPRDA), Act No. 28 of 2002, and the Department of Mineral Resources and Energy (DMRE) regulatory framework — including Social and Labour Plan (SLP) obligations. It is not yet in operation with any mine.</dd></div>
       </dl>
     </div>
   </div>
@@ -1132,7 +1132,7 @@ footer .container { position: relative; z-index: 2; }
 var _cfg       = document.getElementById('bks-config');
 var LOC_LAT    = parseFloat(_cfg.getAttribute('data-lat'))  || -24.454;
 var LOC_LNG    = parseFloat(_cfg.getAttribute('data-lng'))  || 30.033;
-var LOC_KM     = parseFloat(_cfg.getAttribute('data-km'))   || 25;
+var LOC_KM     = parseFloat(_cfg.getAttribute('data-km'))   || 15;
 var LOC_GATE_ENABLED = false;
 var allJobs      = [];
 var currentUser  = null;
@@ -1307,7 +1307,7 @@ document.getElementById('panelSignIn').addEventListener('submit',function(e){
   showAuthMsg('signinMsg','info','Signing in\u2026');
   postJson('/api/sign-in',{email:email,password:pass}).then(function(r){
     if(r.success){
-      currentUser={token:r.token,fullName:r.fullName,email:r.email,phone:r.phone,idNumber:r.idNumber};
+      currentUser={token:r.token,fullName:r.fullName,email:r.email};
       sessionStorage.setItem('bksUser',JSON.stringify(currentUser));
       document.getElementById('siPass').value='';
       closeAuthModal(); updateNavAuthState();

@@ -192,7 +192,7 @@ main{flex:1;width:100%;max-width:760px;margin:0 auto;padding:48px 28px 80px;}
   }
 
   fetch('/api/get-jobs')
-    .then(function(r){ return r.json(); })
+    .then(function(r){ if(!r.ok) throw new Error('jobs'); return r.json(); })
     .then(function(jobs){
       var job = (Array.isArray(jobs) ? jobs : []).filter(function(j){ return String(j.id) === jobId; })[0];
       if(!job){
@@ -244,8 +244,16 @@ main{flex:1;width:100%;max-width:760px;margin:0 auto;padding:48px 28px 80px;}
     if(currentUser){
       $('name').value = currentUser.fullName || '';
       $('email').value = currentUser.email || '';
-      $('phone').value = currentUser.phone || '';
-      $('idNumber').value = currentUser.idNumber || '';
+    }
+    if(currentUser && currentUser.token){
+      fetch('/api/get-profile', {method: 'POST', headers: {'Authorization': 'Bearer ' + currentUser.token}})
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(prof){
+          if(!prof || !prof.success) return;
+          if(!$('phone').value) $('phone').value = String(prof.phone || '').replace(/[^0-9]/g, '').slice(0, 10);
+          if(!$('idNumber').value) $('idNumber').value = String(prof.idNumber || '').replace(/[^0-9]/g, '').slice(0, 13);
+        })
+        .catch(function(){});
     }
 
     $('idNumber').addEventListener('input', function(){ this.value = this.value.replace(/[^0-9]/g, '').slice(0, 13); });
@@ -305,7 +313,7 @@ main{flex:1;width:100%;max-width:760px;margin:0 auto;padding:48px 28px 80px;}
           residence: {name: resFile.name, size: resFile.size}
         })
       })
-        .then(function(r){ return r.json(); })
+        .then(function(r){ return r.json().catch(function(){ throw new Error('Something went wrong. Please try again.'); }); })
         .then(function(t){
           if(!t.success) throw new Error(t.message || 'Could not start your upload.');
           return Promise.all([
@@ -321,7 +329,7 @@ main{flex:1;width:100%;max-width:760px;margin:0 auto;padding:48px 28px 80px;}
             body: JSON.stringify({formData: fd, ticket: ticket})
           });
         })
-        .then(function(r){ return r.json(); })
+        .then(function(r){ return r.json().catch(function(){ throw new Error('Something went wrong. Please try again.'); }); })
         .then(function(r){
           if(r.success){
             showState('Application submitted', r.message, !!(currentUser && currentUser.token));

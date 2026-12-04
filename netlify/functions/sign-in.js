@@ -27,7 +27,7 @@ exports.handler = async function (event) {
 
     const { data: user, error } = await supabase
       .from('users')
-      .select('id, email, password_hash, full_name, phone, id_number')
+      .select('id, email, password_hash, full_name')
       .eq('email', eLow)
       .maybeSingle();
 
@@ -58,9 +58,7 @@ exports.handler = async function (event) {
       success: true,
       token: issueUserToken(user.email),
       fullName: user.full_name || eLow,
-      email: user.email,
-      phone: user.phone || '',
-      idNumber: user.id_number || ''
+      email: user.email
     });
 
   } catch (err) {

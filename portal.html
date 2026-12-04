@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=3">
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png?v=3">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
-<script>window.__jobsReq=fetch('/api/get-jobs').then(function(r){return r.json();});window.__jobsReq.catch(function(){});</script>
+<script>window.__jobsReq=fetch('/api/get-jobs').then(function(r){if(!r.ok)throw new Error('jobs');return r.json();});window.__jobsReq.catch(function(){});</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -16,24 +16,24 @@
 
 :root {
   --green-deep: #021a10;
-  --green-dark: #043b28;
+  --green-dark: #042e24;
   --green-mid: #0a5c42;
-  --green-vivid: #159a6e;
+  --green-vivid: #1D9E75;
   --green-light: #d8f3e8;
   --green-pale: #edfaf3;
-  --gold: #f5c842;
+  --gold: #ffd700;
   --gold-soft: rgba(245, 200, 66, 0.14);
-  --cream: #f7f4ef;
+  --cream: #faf6f0;
   --ink: #121a14;
   --muted: #5a6460;
   --border: #ddd9d2;
   --font-display: 'Space Grotesk', system-ui, sans-serif;
   --font-body: 'Space Grotesk', system-ui, sans-serif;
-  --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 22px;
-  --radius-xl: 32px;
-  --shadow-xs: 0 1px 3px rgba(4,59,40,.06), 0 1px 2px rgba(4,59,40,.04);
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --shadow-xs: none;
   --shadow-sm: 0 2px 8px rgba(4,59,40,.08), 0 1px 3px rgba(4,59,40,.05);
   --shadow-md: 0 8px 28px rgba(4,59,40,.12), 0 2px 8px rgba(4,59,40,.07);
   --shadow-lg: 0 20px 56px rgba(4,59,40,.16), 0 6px 16px rgba(4,59,40,.09);
@@ -54,19 +54,11 @@ body {
   line-height: 1.7;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.022'/%3E%3C/svg%3E");
 }
-
-
-.particle-layer {
-  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-  pointer-events: none; z-index: 1; overflow: hidden;
-}
-.particle-layer canvas { width: 100%; height: 100%; }
 
 
 .hero {
-  background: linear-gradient(160deg, var(--green-deep) 0%, var(--green-dark) 55%, var(--green-mid) 100%);
+  background: #000;
   min-height: 100vh;
   display: flex;
   align-items: center;
@@ -76,19 +68,6 @@ body {
   position: relative;
   overflow: visible;
 }
-#heroCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
-
-.hero-slides { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
-.hero-slide { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0; transition: opacity 1.6s ease-in-out; }
-.hero-slide.active { opacity: 1; z-index: 2; }
-.hero-slide.prev { opacity: 1; z-index: 1; transition: none; }
-.hero-slide.next, .hero-slide.active, .hero-slide.prev { will-change: opacity; transform: translateZ(0); backface-visibility: hidden; }
-.hero-slides::after { z-index: 3; }
-.hero-slides::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(2,18,12,0.80) 0%, rgba(4,46,36,0.64) 55%, rgba(4,46,36,0.74) 100%); }
-
-
-
-
 
 .hero-nav {
   position: fixed; top: 18px; left: 26px; z-index: 9999;
@@ -97,7 +76,7 @@ body {
   backdrop-filter: blur(20px) saturate(180%);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
   padding: 9px 18px;
-  border-radius: 44px;
+  border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow: 0 4px 24px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.08);
   transition:
@@ -124,12 +103,11 @@ body {
 .nav-links a:hover { color: #fff; }
 .nav-links a:hover::after, .nav-links a.nav-active::after { width: 100%; }
 .nav-links a.nav-active { color: var(--gold); }
-.nav-divider { width: 1px; height: 16px; background: rgba(255, 255, 255, 0.16); transition: opacity var(--transition-base), max-width var(--transition-slow); flex-shrink: 0; }
 .lang-switcher {
   display: flex;
   background: rgba(255, 255, 255, 0.07);
   border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 24px;
+  border-radius: 8px;
   overflow: hidden;
   flex-shrink: 0;
 }
@@ -144,7 +122,7 @@ body {
   background: rgba(255, 255, 255, 0.09);
   color: rgba(255, 255, 255, 0.88);
   border: 1px solid rgba(255, 255, 255, 0.22);
-  padding: 6px 16px; border-radius: 26px; font-size: 12px; font-weight: 700;
+  padding: 6px 16px; border-radius: 8px; font-size: 12px; font-weight: 700;
   cursor: pointer; white-space: nowrap; flex-shrink: 0;
   font-family: var(--font-body); letter-spacing: 0.02em;
   transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
@@ -153,7 +131,6 @@ body {
   background: rgba(21, 154, 110, 0.4);
   border-color: var(--green-vivid);
   color: #fff;
-  transform: translateY(-1px);
 }
 .nav-auth-btn.signed-in { background: var(--green-vivid); border-color: var(--green-vivid); color: #fff; }
 
@@ -162,7 +139,7 @@ body {
 .nav-menu-btn {
   display: flex; align-items: center; gap: 6px;
   background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 255, 255, 0.2);
-  color: rgba(255, 255, 255, 0.88); padding: 5px 13px; border-radius: 24px;
+  color: rgba(255, 255, 255, 0.88); padding: 5px 13px; border-radius: 8px;
   font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
   font-family: var(--font-body);
   transition: background var(--transition-fast), border-color var(--transition-fast);
@@ -173,15 +150,16 @@ body {
 .nav-dropdown {
   display: none;
   position: absolute; top: calc(100% + 12px); left: 0;
-  background: rgba(3, 20, 14, 0.97);
+  background: rgba(8, 10, 9, 0.98);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(21, 154, 110, 0.28);
-  border-radius: 18px; padding: 8px; min-width: 164px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px; padding: 8px; min-width: 164px;
   box-shadow: var(--shadow-xl); z-index: 20000;
   animation: dropdownIn 0.2s cubic-bezier(.4,0,.2,1) both;
 }
 .nav-dropdown.open { display: block; }
+.nav-dropdown-heading { display: none; }
 .nav-drop-link {
   display: block; padding: 10px 16px; border-radius: 11px;
   color: rgba(255, 255, 255, 0.78); text-decoration: none;
@@ -202,6 +180,7 @@ body {
   cursor: pointer; font-family: var(--font-body); letter-spacing: 0.02em;
 }
 .nav-drop-authbtn.signed-in { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); }
+[hidden] { display: none !important; }
 
 
 .nav-scrolled .hero-nav {
@@ -214,7 +193,6 @@ body {
 }
 .nav-scrolled .nav-links { max-width: 0; opacity: 0; pointer-events: none; }
 .nav-scrolled .nav-menu-wrap { display: block; opacity: 1; }
-.nav-scrolled .nav-divider { opacity: 0; max-width: 0; overflow: hidden; }
 .nav-scrolled .lang-btn { padding: 4px 9px; font-size: 10px; }
 .nav-scrolled .nav-auth-btn { padding: 4px 12px; font-size: 11px; }
 
@@ -225,130 +203,58 @@ body {
   display: flex; flex-direction: column; align-items: center;
 }
 .hero-badge {
-  display: inline-flex; align-items: center; gap: 8px;
-  background: rgba(245, 200, 66, 0.1);
-  color: rgba(245, 200, 66, 0.88);
-  font-size: 10px; font-weight: 700;
-  padding: 7px 20px; border-radius: 22px;
-  letter-spacing: 0.14em; margin-bottom: 28px;
-  border: 1px solid rgba(245, 200, 66, 0.22);
-  animation: fadeSlideDown 0.8s cubic-bezier(.4,0,.2,1) both;
-  font-family: var(--font-body); text-transform: uppercase;
-  backdrop-filter: blur(8px);
+  display: block; background: none; border: 0; border-radius: 0; padding: 0;
+  color: var(--gold); font-size: 12px; font-weight: 700; letter-spacing: 0.16em;
+  margin-bottom: 22px; font-family: var(--font-body); text-transform: uppercase;
 }
 .hero h1 {
   font-family: var(--font-display);
-  font-size: clamp(38px, 6.2vw, 68px);
-  font-weight: 700; margin-bottom: 22px;
-  line-height: 1.1;
-  animation: fadeSlideUp 0.9s cubic-bezier(.4,0,.2,1) 0.1s both;
-  letter-spacing: -0.025em;
-  text-shadow: 0 2px 32px rgba(0,0,0,.3);
+  font-size: clamp(36px, 4.8vw, 60px);
+  font-weight: 700; margin-bottom: 20px;
+  line-height: 1.08; letter-spacing: -0.03em;
+  text-wrap: balance;
 }
 .hero h1 span { color: var(--gold); }
 .hero-sub {
-  font-size: clamp(15px, 2.2vw, 19px);
-  color: rgba(255, 255, 255, 0.62);
-  margin-bottom: 36px;
-  animation: fadeSlideUp 0.9s cubic-bezier(.4,0,.2,1) 0.2s both;
-  font-weight: 400; line-height: 1.7;
-  max-width: 540px; margin-left: auto; margin-right: auto;
-  letter-spacing: 0.01em;
+  font-size: clamp(16px, 1.6vw, 19px);
+  color: rgba(255, 255, 255, 0.78);
+  margin: 0 auto 32px;
+  font-weight: 400; line-height: 1.65;
+  max-width: 520px;
 }
-
-
-.hero-values {
-  display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
-  margin-bottom: 40px;
-  animation: fadeSlideUp 0.9s cubic-bezier(.4,0,.2,1) 0.3s both;
-}
-.value-btn {
-  position: relative; overflow: visible;
-  background: rgba(255, 255, 255, 0.07);
-  color: rgba(255, 255, 255, 0.86);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  padding: 8px 20px; border-radius: 26px;
-  font-size: 12px; font-weight: 600; cursor: pointer;
-  font-family: var(--font-body); letter-spacing: 0.04em;
-  backdrop-filter: blur(8px);
-  transition: background var(--transition-base), border-color var(--transition-base), color var(--transition-base), transform var(--transition-base), box-shadow var(--transition-base);
-}
-.value-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(0,0,0,.28);
-  background: rgba(255,255,255,.11);
-}
-.value-btn:hover, .value-btn.active {
-  background: var(--green-vivid);
-  border-color: var(--green-vivid);
-  color: #fff;
-}
-.value-tooltip {
-  display: none;
-  position: absolute; bottom: calc(100% + 16px); top: auto; left: 50%;
-  transform: translateX(-50%);
-  background: rgba(3, 20, 14, 0.97);
-  color: #d8f3e8;
-  border: 1px solid rgba(21,154,110,.4);
-  border-radius: 18px; padding: 18px 22px;
-  font-size: 12.5px; line-height: 1.78;
-  width: 290px; max-width: calc(100vw - 36px);
-  z-index: 99999; text-align: left;
-  box-shadow: var(--shadow-xl);
-  pointer-events: none;
-  animation: tooltipIn 0.2s cubic-bezier(.4,0,.2,1) both;
-  font-family: var(--font-body);
-  backdrop-filter: blur(16px);
-}
-.value-tooltip::before {
-  content: ""; position: absolute; bottom: -8px; top: auto; left: 50%;
-  transform: translateX(-50%);
-  border-left: 8px solid transparent; border-right: 8px solid transparent;
-  border-top: 8px solid rgba(21,154,110,.4); border-bottom: none;
-}
-.value-btn.active .value-tooltip { display: block; }
 
 
 .hero-btns {
-  display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;
-  animation: fadeSlideUp 0.9s cubic-bezier(.4,0,.2,1) 0.4s both;
+  display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
 }
+@media (min-width: 769px) {
+  .hero { align-items: flex-end; justify-content: flex-start; text-align: left; }
+  .hero-content { align-items: flex-start; max-width: 960px; padding: 0 72px 112px; }
+  .hero-sub { margin-left: 0; margin-right: 0; }
+  .hero-btns { justify-content: flex-start; }
+}
+
 .btn-primary {
-  background: linear-gradient(135deg, #1ab87f, #0a7a52);
-  color: white; padding: 15px 44px; border-radius: 44px;
+  background: var(--gold); color: var(--green-dark);
+  padding: 14px 32px; border-radius: 6px; border: 2px solid var(--gold);
   text-decoration: none; font-weight: 700; font-size: 15px;
-  display: inline-block; border: none; cursor: pointer;
-  font-family: var(--font-body); letter-spacing: 0.03em;
-  transition: all var(--transition-base);
-  animation: goldPulse 3.5s ease-in-out 2.2s infinite;
-  box-shadow: 0 8px 28px rgba(21, 154, 110, 0.4), inset 0 1px 0 rgba(255,255,255,.15);
-  position: relative; overflow: hidden;
+  display: inline-block; cursor: pointer;
+  font-family: var(--font-body); letter-spacing: 0.02em;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
 }
-.btn-primary::before {
-  content: ""; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,.12), transparent);
-  transition: left 0.6s ease;
-}
-.btn-primary:hover::before { left: 100%; }
 .btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 40px rgba(21, 154, 110, 0.52), inset 0 1px 0 rgba(255,255,255,.15);
-  animation: none;
-  background: linear-gradient(135deg, #22c98d, #1ab87f);
+  background: #ffe14d; border-color: #ffe14d;
 }
 .btn-outline {
-  background: transparent; color: rgba(255, 255, 255, 0.86);
-  padding: 15px 36px; border-radius: 44px; text-decoration: none;
+  background: transparent; color: #fff;
+  padding: 14px 28px; border-radius: 6px; text-decoration: none;
   font-weight: 600; font-size: 15px; display: inline-block;
-  border: 1.5px solid rgba(255, 255, 255, 0.3);
+  border: 2px solid rgba(255, 255, 255, 0.55);
   font-family: var(--font-body); letter-spacing: 0.02em;
-  transition: all var(--transition-base); backdrop-filter: blur(4px);
+  transition: background var(--transition-fast), border-color var(--transition-fast);
 }
 .btn-outline:hover {
-  background: rgba(255, 255, 255, 0.1);
-  transform: translateY(-2px);
-  border-color: rgba(255, 255, 255, 0.6);
-  box-shadow: 0 8px 24px rgba(0,0,0,.2);
+  background: rgba(255, 255, 255, 0.12); border-color: #fff;
 }
 
 
@@ -362,11 +268,9 @@ body {
   align-items: start; position: relative; z-index: 2;
 }
 .about-badge {
-  display: inline-flex; align-items: center; gap: 6px;
-  background: var(--green-light); color: var(--green-mid);
-  font-size: 10px; font-weight: 700;
-  padding: 5px 14px; border-radius: 20px;
-  letter-spacing: 0.1em; margin-bottom: 18px;
+  display: block; background: none; padding: 0; border-radius: 0;
+  color: var(--green-mid); font-size: 12px; font-weight: 700;
+  letter-spacing: 0.14em; margin-bottom: 16px;
   text-transform: uppercase; font-family: var(--font-body);
 }
 .about-title {
@@ -380,213 +284,53 @@ body {
   font-size: 15.5px; color: var(--muted);
   line-height: 1.9; margin-bottom: 16px; font-weight: 400;
 }
-
-
-.feature-cards { display: flex; flex-direction: column; gap: 12px; position: relative; z-index: 2; }
-.feature-card {
-  background: white;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 20px 22px;
-  display: flex; align-items: flex-start; gap: 16px;
-  box-shadow: var(--shadow-xs);
-  transition: transform var(--transition-base), box-shadow var(--transition-base), border-color var(--transition-base);
-  position: relative; overflow: hidden;
-}
-.feature-card::before {
-  content: ""; position: absolute; top: 0; left: 0; width: 3px; height: 100%;
-  background: linear-gradient(180deg, var(--green-vivid), transparent);
-  opacity: 0;
-  transition: opacity var(--transition-base);
-}
-.feature-card:hover {
-  transform: translateY(-4px) translateX(2px);
-  box-shadow: var(--shadow-md);
-  border-color: #ade6cb;
-}
-.feature-card:hover::before { opacity: 1; }
-.feature-icon {
-  width: 42px; height: 42px; min-width: 42px;
-  border-radius: 12px;
-  background: var(--green-light);
-  display: flex; align-items: center; justify-content: center;
-  flex-shrink: 0;
-  transition: background var(--transition-base), transform var(--transition-base);
-}
-.feature-card:hover .feature-icon {
-  background: #c4edd9;
-  transform: scale(1.06);
-}
-.feature-icon svg { width: 18px; height: 18px; }
-.feature-card h4 {
-  font-size: 14px; font-weight: 700; color: var(--ink);
-  margin-bottom: 4px; font-family: var(--font-body);
-  letter-spacing: -0.01em;
-}
-.feature-card p { font-size: 13px; color: var(--muted); line-height: 1.7; margin: 0; }
-
-
-.about-stats {
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
-  margin-top: 52px; padding-top: 36px;
-  border-top: 1px solid var(--border);
-  position: relative; z-index: 2;
-}
-.stat-item { text-align: center; }
-.stat-item .val {
-  font-family: var(--font-display);
-  font-size: 28px; font-weight: 700;
-  color: var(--green-mid); margin-bottom: 5px;
-  letter-spacing: -0.02em;
-}
-.stat-item .lbl {
-  font-size: 11px; color: #8a8278;
-  font-weight: 600; letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
+.principles { margin: 0; position: relative; z-index: 2; }
+.principle { padding: 20px 0; border-top: 1px solid var(--border); }
+.principle:last-child { border-bottom: 1px solid var(--border); }
+.principle dt { font-size: 16px; font-weight: 700; color: var(--ink); margin-bottom: 4px; letter-spacing: -0.01em; }
+.principle dd { margin: 0; font-size: 14.5px; color: var(--muted); line-height: 1.75; }
 
 
 .jobs-section { background: #eaeee9; }
 .jobs-section .container { position: relative; z-index: 2; }
-.section-badge {
-  display: inline-flex; align-items: center;
-  background: var(--green-light); color: var(--green-mid);
-  font-size: 10px; font-weight: 700;
-  padding: 5px 15px; border-radius: 20px;
-  letter-spacing: 0.1em; margin-bottom: 14px;
-  text-transform: uppercase; font-family: var(--font-body);
-}
 .section-title {
   font-family: var(--font-display);
   font-size: clamp(26px, 4vw, 38px);
   font-weight: 700; color: var(--green-dark);
-  margin-bottom: 10px; text-align: center;
+  margin-bottom: 10px; text-align: left;
   letter-spacing: -0.025em;
 }
 .section-subtitle {
-  text-align: center; color: var(--muted);
-  margin-bottom: 40px; font-size: 15.5px; font-weight: 400;
+  text-align: left; color: var(--muted);
+  margin-bottom: 28px; font-size: 15.5px; font-weight: 400;
   line-height: 1.7;
 }
-.jobs-filter { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 36px; }
+.jobs-filter { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; max-width: 760px; }
 .jobs-filter input {
   flex: 1; min-width: 0;
-  padding: 13px 20px;
-  border: 1.5px solid var(--border);
+  padding: 13px 16px;
+  border: 1px solid #c4cbc5;
   border-radius: var(--radius-sm);
-  font-size: 14px; background: white; outline: none;
+  font-size: 15px; background: #fff; outline: none;
   font-family: var(--font-body); color: var(--ink);
-  box-shadow: var(--shadow-xs);
-  transition: border-color var(--transition-base), box-shadow var(--transition-base);
+  transition: border-color var(--transition-fast);
 }
 .jobs-filter input:focus {
-  border-color: var(--green-vivid);
-  box-shadow: 0 0 0 4px rgba(21, 154, 110, 0.12);
+  border-color: var(--green-mid);
+  box-shadow: 0 0 0 3px rgba(29, 158, 117, 0.18);
 }
 .jobs-filter input::placeholder { color: #b0a9a2; }
-.jobs-filter select {
-  padding: 13px 18px;
-  border: 1.5px solid var(--border);
-  border-radius: var(--radius-sm);
-  font-size: 14px; background: white; min-width: 0; outline: none;
-  font-family: var(--font-body); color: var(--ink);
-  cursor: pointer; box-shadow: var(--shadow-xs);
-  transition: border-color var(--transition-base);
-  -webkit-appearance: none; appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235a6460' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
-  background-repeat: no-repeat; background-position: right 14px center;
-  padding-right: 36px;
-}
-.jobs-filter select:focus { border-color: var(--green-vivid); }
 
 .jobs-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
   gap: 28px;
 }
-.job-card {
-  background: white; border-radius: var(--radius-lg); padding: 30px;
-  box-shadow: var(--shadow-sm);
-  transition: transform var(--transition-base), box-shadow var(--transition-base), border-color var(--transition-base);
-  border: 1px solid var(--border);
-  position: relative; overflow: hidden;
-}
-.job-card::after {
-  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
-  background: linear-gradient(90deg, var(--green-vivid), var(--gold));
-  opacity: 0; transition: opacity var(--transition-base);
-}
-.job-card:hover {
-  transform: translateY(-7px);
-  box-shadow: var(--shadow-lg);
-  border-color: #c2dfc9;
-}
-.job-card:hover::after { opacity: 1; }
-.job-card h3 {
-  font-family: var(--font-display);
-  font-size: 21px; color: var(--green-dark);
-  margin-bottom: 8px; font-weight: 700;
-  letter-spacing: -0.02em;
-}
-.job-card .closing {
-  color: var(--green-vivid); font-size: 13px;
-  margin-bottom: 14px; font-weight: 600;
-  display: flex; align-items: center; gap: 6px;
-}
-.job-card .desc {
-  color: var(--muted); margin-bottom: 18px;
-  line-height: 1.75; font-size: 14px;
-}
-.job-card .req-section {
-  background: var(--green-pale);
-  border: 1px solid #c0e6d0;
-  border-radius: var(--radius-sm);
-  padding: 14px 18px; margin-bottom: 22px;
-}
-.job-card .req-section h4 {
-  font-size: 11px; font-weight: 700;
-  color: var(--green-mid); margin-bottom: 6px;
-  text-transform: uppercase; letter-spacing: 0.08em;
-  font-family: var(--font-body);
-}
-.job-card .req-section p { font-size: 13px; color: #374151; line-height: 1.7; margin: 0; }
-
-.apply-btn {
-  width: 100%;
-  background: linear-gradient(135deg, var(--green-dark), var(--green-mid));
-  color: white; padding: 14px;
-  border: none; border-radius: var(--radius-md);
-  font-weight: 700; cursor: pointer; font-size: 14px;
-  font-family: var(--font-body); letter-spacing: 0.03em;
-  transition: all var(--transition-base);
-  box-shadow: 0 4px 12px rgba(10, 92, 66, 0.25);
-  position: relative; overflow: hidden;
-}
-.apply-btn::before {
-  content: ""; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,.1), transparent);
-  transition: left 0.5s ease;
-}
-.apply-btn:hover::before { left: 100%; }
-.apply-btn:hover {
-  background: linear-gradient(135deg, #1ab87f, #22c98d);
-  transform: translateY(-2px);
-  box-shadow: 0 10px 28px rgba(21, 154, 110, 0.35);
-}
-.apply-btn:active { transform: translateY(0); box-shadow: none; }
 
 .empty-state {
-  background: white; border: 1px solid var(--border);
-  border-radius: var(--radius-lg); padding: 64px 32px;
-  text-align: center; box-shadow: var(--shadow-xs);
+  border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+  padding: 44px 0; text-align: left;
 }
-.empty-icon {
-  width: 64px; height: 64px; border-radius: 50%;
-  background: var(--green-light);
-  display: flex; align-items: center; justify-content: center;
-  margin: 0 auto 20px;
-}
-.empty-icon svg { width: 28px; height: 28px; }
 .empty-state h3 {
   font-family: var(--font-display);
   font-size: 19px; font-weight: 700; color: var(--ink); margin-bottom: 8px;
@@ -594,19 +338,13 @@ body {
 .empty-state p { font-size: 14px; color: var(--muted); }
 
 
-
-
 footer {
-  background: linear-gradient(160deg, var(--green-deep) 0%, #071a10 100%);
+  background: #000;
   padding: 64px 0; text-align: center;
   position: relative; overflow: hidden;
 }
 footer .container { position: relative; z-index: 2; }
 .net-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-.mid-wrap { position: relative; isolation: isolate; display: flow-root; background: linear-gradient(160deg, #042e24 0%, #064e3b 55%, #042e24 100%); }
-.mid-wrap > .container, .mid-wrap > .page { position: relative; z-index: 1; }
-
-.footer-logo { max-width: 112px; margin: 0 auto 22px; display: block; opacity: 0.82; }
 .footer-name {
   font-family: var(--font-display); font-size: 18px; font-weight: 700;
   color: white; margin-bottom: 6px;
@@ -614,17 +352,6 @@ footer .container { position: relative; z-index: 2; }
 .footer-tagline {
   font-size: 13px; color: rgba(255, 255, 255, 0.4);
   margin-bottom: 26px; font-weight: 400; letter-spacing: 0.01em;
-}
-.footer-pills {
-  display: flex; justify-content: center; gap: 8px;
-  flex-wrap: wrap; margin-bottom: 22px;
-}
-.footer-pill {
-  background: rgba(255, 255, 255, 0.07);
-  color: rgba(255, 255, 255, 0.48); font-size: 10px;
-  padding: 4px 14px; border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  letter-spacing: 0.05em; font-weight: 600;
 }
 .footer-links { display: flex; justify-content: center; gap: 24px; margin-bottom: 20px; }
 .footer-links a {
@@ -645,8 +372,7 @@ footer .container { position: relative; z-index: 2; }
 .modal-content {
   background: white; border-radius: var(--radius-xl);
   max-width: 580px; width: 100%; max-height: 92vh; overflow: auto;
-  padding: 38px; box-shadow: var(--shadow-xl);
-  animation: modalSlideUp 0.32s cubic-bezier(.4,0,.2,1) both;
+  padding: 36px; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
 }
 .modal-header {
   display: flex; justify-content: space-between; align-items: center;
@@ -665,8 +391,7 @@ footer .container { position: relative; z-index: 2; }
   border-radius: 50%;
 }
 .close-btn:hover {
-  color: var(--muted); transform: rotate(90deg);
-  background: var(--cream);
+  color: var(--ink); background: var(--cream);
 }
 .form-group { margin-bottom: 18px; }
 .form-group label {
@@ -695,33 +420,24 @@ footer .container { position: relative; z-index: 2; }
   box-shadow: 0 0 0 4px rgba(21, 154, 110, 0.12);
 }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.consent {
-  background: #fffdf0; border: 1px solid #f5e28a;
-  padding: 16px 18px; border-radius: var(--radius-md);
-  margin: 18px 0; font-size: 13px; color: var(--muted); line-height: 1.75;
-}
-.consent label { display: flex; gap: 10px; cursor: pointer; align-items: flex-start; }
 .btn-cancel {
   flex: 1; background: white; color: var(--muted);
   padding: 14px; border: 1.5px solid var(--border);
-  border-radius: var(--radius-lg); font-weight: 700; cursor: pointer;
+  border-radius: var(--radius-md); font-weight: 700; cursor: pointer;
   font-size: 14px; font-family: var(--font-body);
   transition: all var(--transition-fast);
 }
 .btn-cancel:hover { background: var(--cream); border-color: #b0a9a2; }
 .btn-submit {
   flex: 1;
-  background: linear-gradient(135deg, var(--green-dark), var(--green-mid));
+  background: var(--green-mid);
   color: white; padding: 14px; border: none;
-  border-radius: var(--radius-lg); font-weight: 700; cursor: pointer;
+  border-radius: var(--radius-md); font-weight: 700; cursor: pointer;
   font-size: 14px; font-family: var(--font-body);
-  box-shadow: 0 4px 14px rgba(10, 92, 66, 0.28);
-  transition: all var(--transition-base);
+  transition: background var(--transition-fast);
 }
 .btn-submit:hover {
-  background: linear-gradient(135deg, #1ab87f, #22c98d);
-  transform: translateY(-1px);
-  box-shadow: 0 8px 24px rgba(21, 154, 110, 0.38);
+  background: var(--green-dark);
 }
 .btn-submit:disabled { background: #c5c0ba; cursor: not-allowed; transform: none; box-shadow: none; }
 .modal-btns { display: flex; gap: 14px; margin-top: 26px; }
@@ -740,6 +456,8 @@ footer .container { position: relative; z-index: 2; }
 .auth-tab.active { color: var(--green-dark); border-bottom-color: var(--green-vivid); }
 .auth-panel { display: none; }
 .auth-panel.active { display: block; }
+.auth-tab { background: none; border-top: 0; border-left: 0; border-right: 0; }
+.auth-msg.info { background: #eef3f0; color: #2c3a33; border: 1px solid #d3ddd7; display: block; }
 .auth-msg {
   padding: 12px 16px; border-radius: var(--radius-sm);
   font-size: 13px; margin-bottom: 14px;
@@ -764,68 +482,6 @@ footer .container { position: relative; z-index: 2; }
 .pass-hint { font-size: 11px; color: #8a8278; margin-top: 4px; }
 
 
-.tracker-panel {
-  background: var(--green-pale); border: 1px solid #b8e6cc;
-  border-radius: var(--radius-md); padding: 24px;
-}
-.tracker-panel h4 {
-  font-family: var(--font-display); font-size: 17px; font-weight: 700;
-  color: var(--green-dark); margin-bottom: 18px; letter-spacing: -0.01em;
-}
-.tracker-summary {
-  display: grid; grid-template-columns: repeat(4, 1fr);
-  gap: 10px; margin-bottom: 22px;
-}
-.tracker-summary-card {
-  background: white; border-radius: var(--radius-sm);
-  padding: 14px; text-align: center;
-  border: 1px solid var(--border); box-shadow: var(--shadow-xs);
-}
-.tracker-summary-card .ts-num {
-  font-family: var(--font-display); font-size: 26px;
-  font-weight: 700; color: var(--green-dark);
-}
-.tracker-summary-card .ts-lbl {
-  font-size: 10px; color: #8a8278; margin-top: 3px;
-  letter-spacing: 0.05em; font-weight: 700;
-  text-transform: uppercase;
-}
-.app-row {
-  background: white; border: 1px solid var(--border);
-  border-radius: var(--radius-md); padding: 18px 22px; margin-bottom: 14px;
-  box-shadow: var(--shadow-xs);
-}
-.app-row-header {
-  display: flex; justify-content: space-between;
-  align-items: flex-start; flex-wrap: wrap; gap: 10px;
-}
-.app-row .job-title { font-weight: 700; color: var(--ink); font-size: 14px; }
-.app-row .app-date { font-size: 12px; color: #8a8278; margin-top: 2px; }
-.status-pill {
-  display: inline-block; padding: 4px 14px; border-radius: 20px;
-  font-size: 11px; font-weight: 700; letter-spacing: 0.03em;
-}
-.status-Pending { background: #fef9c3; color: #854d0e; }
-.status-Reviewed { background: #dbeafe; color: #1e3a8a; }
-.status-Shortlisted { background: #d1fae5; color: #065f46; }
-.status-Rejected { background: #fee2e2; color: #7f1d1d; }
-.timeline { margin-top: 16px; padding-left: 4px; }
-.timeline-item { display: flex; gap: 12px; margin-bottom: 12px; }
-.timeline-dot-wrap { display: flex; flex-direction: column; align-items: center; }
-.timeline-dot {
-  width: 11px; height: 11px; border-radius: 50%;
-  background: var(--green-vivid); flex-shrink: 0; margin-top: 3px;
-}
-.timeline-dot.submitted { background: var(--green-vivid); }
-.timeline-dot.statuschanged { background: #3b82f6; }
-.timeline-dot.pending { background: #f59e0b; }
-.timeline-line { flex: 1; width: 1.5px; background: var(--border); margin-top: 4px; }
-.timeline-content { flex: 1; padding-bottom: 4px; }
-.timeline-label { font-size: 12px; font-weight: 700; color: var(--green-dark); }
-.timeline-detail { font-size: 12px; color: var(--muted); margin-top: 2px; }
-.timeline-time { font-size: 11px; color: #bab3ac; margin-top: 2px; }
-
-
 .loading { text-align: center; padding: 56px; }
 .spinner {
   display: inline-block; width: 36px; height: 36px;
@@ -843,7 +499,7 @@ footer .container { position: relative; z-index: 2; }
 }
 .loc-gate.open { display: flex; animation: modalFadeIn 0.3s ease both; }
 .loc-box {
-  background: #fff; border-radius: 24px;
+  background: #fff; border-radius: 10px;
   max-width: 440px; width: 100%; margin: auto;
   padding: 36px 32px 28px; text-align: center;
   animation: modalSlideUp 0.36s cubic-bezier(.4,0,.2,1) both;
@@ -878,18 +534,19 @@ footer .container { position: relative; z-index: 2; }
 }
 .loc-notice-head svg { width: 16px; height: 16px; flex: none; }
 .loc-box .loc-notice p { font-size: 13px; line-height: 1.6; color: #5c4a14; margin: 0; }
-.jobs-notice { max-width: 760px; margin: 0 auto 28px; position: relative; z-index: 2; }
+.jobs-notice { max-width: 760px; margin: 0 0 28px; position: relative; z-index: 2; }
 .jobs-notice p { font-size: 13.5px; line-height: 1.6; color: #5c4a14; margin: 0; }
 .loc-allow-btn {
   width: 100%;
-  background: linear-gradient(135deg, #1ab87f, #0a7a52);
+  background: var(--green-mid);
   color: #fff; padding: 14px; border: none;
-  border-radius: 12px; font-weight: 700; font-size: 15px;
+  border-radius: var(--radius-md); font-weight: 700; font-size: 15px;
   cursor: pointer; font-family: var(--font-body);
-  transition: transform .2s ease, box-shadow .2s ease;
-  box-shadow: 0 6px 18px rgba(21, 154, 110, 0.30);
+  transition: background var(--transition-fast);
 }
-.loc-allow-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(21, 154, 110, 0.38); }
+.loc-allow-btn:hover {
+  background: var(--green-dark);
+}
 .loc-allow-btn:disabled { opacity: .7; cursor: wait; transform: none; }
 .loc-skip {
   margin-top: 12px; padding: 10px 12px; background: none; border: none;
@@ -904,37 +561,17 @@ footer .container { position: relative; z-index: 2; }
 }
 
 
-.reveal {
-  opacity: 0; transform: translateY(32px);
-  transition: opacity 0.72s cubic-bezier(.4,0,.2,1), transform 0.72s cubic-bezier(.4,0,.2,1);
-}
-.reveal.visible { opacity: 1; transform: translateY(0); }
-.reveal-stagger > * {
-  opacity: 0; transform: translateY(24px);
-  transition: opacity 0.6s cubic-bezier(.4,0,.2,1), transform 0.6s cubic-bezier(.4,0,.2,1);
-}
-.reveal-stagger.visible > *:nth-child(1) { opacity: 1; transform: none; transition-delay: 0.06s; }
-.reveal-stagger.visible > *:nth-child(2) { opacity: 1; transform: none; transition-delay: 0.16s; }
-.reveal-stagger.visible > *:nth-child(3) { opacity: 1; transform: none; transition-delay: 0.26s; }
-.reveal-stagger.visible > *:nth-child(4) { opacity: 1; transform: none; transition-delay: 0.36s; }
-
-
 @keyframes spin { to { transform: rotate(360deg); } }
-@keyframes goldPulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(245,200,66,0), 0 8px 28px rgba(21,154,110,.4); }
-  50% { box-shadow: 0 0 0 14px rgba(245,200,66,.12), 0 8px 28px rgba(21,154,110,.4); }
-}
-@keyframes fadeSlideDown { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes fadeSlideUp { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes modalFadeIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes modalSlideUp { from { opacity: 0; transform: translateY(32px) scale(.975); } to { opacity: 1; transform: translateY(0) scale(1); } }
-@keyframes tooltipIn { from { opacity: 0; transform: translateX(-50%) translateY(7px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
 @keyframes dropdownIn { from { opacity: 0; transform: translateY(-8px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
 
 .nav-account { position: fixed; top: 18px; right: 26px; z-index: 9999; display: flex; align-items: center; gap: 10px; transition: top var(--transition-slow); }
-.nav-account .nav-auth-btn { background: var(--green-vivid); border-color: var(--green-vivid); color: #fff; padding: 10px 22px; font-size: 13px; }
-.nav-account .nav-auth-btn:hover { background: var(--green-vivid); filter: brightness(1.12); }
+.nav-account .nav-auth-btn { background: #0e7a57; border-color: #0e7a57; color: #fff; padding: 10px 22px; font-size: 13px; }
+.nav-account .nav-auth-btn:hover {
+  background: #0b6648; border-color: #0b6648;
+}
 .nav-avatar-wrap { position: relative; display: none; }
 .nav-account.signed-in .nav-avatar-wrap { display: block; }
 .nav-account.signed-in .nav-auth-btn { display: none; }
@@ -948,7 +585,7 @@ footer .container { position: relative; z-index: 2; }
   box-shadow: 0 4px 18px rgba(0, 0, 0, .3);
   transition: border-color var(--transition-fast), transform var(--transition-fast);
 }
-.nav-avatar:hover, .nav-avatar.open { border-color: var(--green-vivid); transform: translateY(-1px); }
+.nav-avatar:hover, .nav-avatar.open { border-color: var(--green-vivid); }
 .nav-acct-drop { left: auto; right: 0; min-width: 230px; }
 .nav-acct-head { padding: 10px 14px 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.12); margin-bottom: 6px; }
 .nav-acct-name { color: #fff; font-weight: 700; font-size: 14px; font-family: var(--font-body); }
@@ -977,6 +614,192 @@ footer .container { position: relative; z-index: 2; }
   #navDropdown .nav-drop-divider { display: block; }
   #navDropdown .nav-drop-lang { display: flex; }
 }
+
+@media (min-width: 769px) {
+  .hero-nav {
+    left: auto;
+    right: 26px;
+    width: auto;
+    padding: 7px;
+    gap: 0;
+    background: rgba(2, 18, 12, 0.48);
+  }
+  .hero-nav .nav-links,
+  .hero-nav > .lang-switcher,
+  .hero-nav > .nav-auth-btn {
+    display: none;
+  }
+  .hero-nav .nav-menu-wrap {
+    display: block;
+    opacity: 1;
+  }
+  .hero-nav .nav-menu-btn {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: transparent;
+    border-radius: 12px;
+  }
+  .hero-nav .nav-menu-btn:hover,
+  .hero-nav .nav-menu-btn.open { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.32); }
+  .hero-nav .nav-menu-label {
+    display: none;
+  }
+  .hero-nav .nav-menu-icon {
+    width: 22px;
+    height: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .hero-nav .nav-menu-icon::before,
+  .hero-nav .nav-menu-icon::after,
+  .hero-nav .nav-menu-icon span {
+    content: "";
+    display: block;
+    width: 22px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    transition: transform var(--transition-fast), opacity var(--transition-fast);
+  }
+  .hero-nav .nav-menu-btn.open .nav-menu-icon::before {
+    transform: translateY(7px) rotate(45deg);
+  }
+  .hero-nav .nav-menu-btn.open .nav-menu-icon::after {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+  .hero-nav .nav-menu-btn.open .nav-menu-icon span {
+    opacity: 0;
+  }
+  .hero-nav .nav-dropdown {
+    left: auto;
+    right: 0;
+    top: calc(100% + 16px);
+    width: 286px;
+    min-width: 0;
+    padding: 12px;
+    border-color: rgba(255, 255, 255, 0.12);
+    border-radius: 18px;
+    background: rgba(8, 10, 9, 0.98);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
+  }
+  .hero-nav .nav-dropdown.open {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .hero-nav .nav-dropdown-heading {
+    display: block;
+    padding: 4px 12px 12px;
+    margin-bottom: 3px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+    color: rgba(255, 255, 255, 0.46);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+  .hero-nav .nav-drop-link {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 50px;
+    padding: 0 13px;
+    border-radius: 11px;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    transition: background var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+  }
+  .hero-nav .nav-drop-link[href="#"]::before { content: "01"; }
+  .hero-nav .nav-drop-link[href="#jobs"]::before { content: "02"; }
+  .hero-nav .nav-drop-link[href="#about"]::before { content: "03"; }
+  .hero-nav .nav-drop-link::before {
+    width: 22px;
+    color: rgba(255, 255, 255, 0.35);
+    font-size: 10px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.08em;
+  }
+  .hero-nav .nav-drop-link::after {
+    width: 7px;
+    height: 7px;
+    margin-left: auto;
+    border-top: 1.5px solid currentColor;
+    border-right: 1.5px solid currentColor;
+    content: "";
+    opacity: 0.35;
+    transform: rotate(45deg);
+  }
+  .hero-nav .nav-drop-link:hover {
+    background: rgba(255, 255, 255, 0.09);
+    color: #fff;
+    transform: translateX(2px);
+  }
+  .hero-nav .nav-drop-link.nav-active {
+    color: var(--gold);
+    background: rgba(255, 215, 0, 0.1);
+  }
+  .hero-nav .nav-drop-link.nav-active::before,
+  .hero-nav .nav-drop-link.nav-active::after { color: var(--gold); opacity: 0.8; }
+  .hero-nav .nav-drop-link:focus-visible {
+    outline: 2px solid rgba(255, 215, 0, 0.8);
+    outline-offset: 2px;
+  }
+  .hero-nav .nav-drop-divider,
+  .hero-nav .nav-drop-lang,
+  .hero-nav .nav-drop-authbtn,
+  .hero-nav #navMenuApplications {
+    display: none !important;
+  }
+  .nav-scrolled .hero-nav {
+    top: 18px;
+    right: 26px;
+    padding: 7px;
+    gap: 0;
+    background: rgba(2, 18, 12, 0.48);
+    box-shadow: 0 4px 24px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  .nav-account {
+    top: 18px;
+    left: 26px;
+    right: auto;
+  }
+  .nav-scrolled .nav-account {
+    top: 18px;
+  }
+  .nav-account .lang-switcher {
+    display: none;
+  }
+  #navDropdown .nav-drop-divider,
+  #navDropdown .nav-drop-lang,
+  #navDropdown .nav-drop-authbtn {
+    display: block;
+  }
+  #navDropdown .nav-drop-lang {
+    display: flex;
+  }
+  .hero-content {
+    padding-bottom: 196px;
+  }
+  .hero-badge {
+    margin-bottom: 18px;
+  }
+  .hero h1 {
+    margin-bottom: 16px;
+  }
+  .hero-sub {
+    margin-bottom: 28px;
+  }
+}
 @media (max-width: 768px) {
   .nav-account { top: 10px; right: 10px; }
   .nav-account .lang-switcher { display: none; }
@@ -987,7 +810,6 @@ footer .container { position: relative; z-index: 2; }
   /* Always collapse to hamburger on mobile — don't wait for scroll */
   .hero-nav { top: 10px; left: 10px; gap: 0; padding: 7px 12px; max-width: none; }
   .hero-nav .nav-links { display: none !important; }
-  .hero-nav .nav-divider { display: none !important; }
   .hero-nav .lang-switcher { display: none !important; }
   .hero-nav .nav-auth-btn { display: none !important; }
   .nav-menu-wrap { display: block !important; opacity: 1 !important; }
@@ -1004,60 +826,38 @@ footer .container { position: relative; z-index: 2; }
     font-size: 18px; line-height: 1.55; max-width: 320px;
     color: rgba(255, 255, 255, 0.78); margin-bottom: 26px;
   }
-  .hero-badge { font-size: 10px; letter-spacing: 0.09em; padding: 6px 16px; margin-bottom: 20px; }
+  .hero-badge {
+  font-size: 11px; letter-spacing: 0.12em; margin-bottom: 18px;
+}
 
   .hero-content {
     display: flex; flex-direction: column; align-items: center;
     padding: 84px 22px 48px; /* top padding clears the floating Home button */
   }
-  .hero-values { order: 1; width: 100%; justify-content: center; gap: 8px; margin-bottom: 26px; }
-  .value-btn { font-size: 13px; padding: 9px 18px; }
   .hero-btns { order: 2; flex-direction: column; width: 100%; max-width: 300px; gap: 12px; }
   .btn-primary, .btn-outline { font-size: 15px; padding: 15px; text-align: center; width: 100%; }
 
-  .value-tooltip { width: min(260px, calc(100vw - 32px)); font-size: 13px; }
-
   .about-grid { grid-template-columns: 1fr; }
-  .about-stats { grid-template-columns: repeat(2, 1fr); }
   .about-title { font-size: 24px; }
   .about-text { font-size: 15px; }
-  .feature-card h4 { font-size: 14px; }
-  .feature-card p { font-size: 13px; }
-  .stat-item .val { font-size: 24px; }
-  .stat-item .lbl { font-size: 12px; }
 
   .section { padding: 64px 0; }
   .container { padding: 0 20px; }
   .section-title { font-size: 26px; }
   .section-subtitle { font-size: 15px; }
-  .section-badge { font-size: 11px; }
 
   .jobs-grid { grid-template-columns: 1fr; }
-  .jobs-filter input, .jobs-filter select { min-width: 0; width: 100%; font-size: 15px; }
-  .job-card h3 { font-size: 20px; }
-  .job-card .desc { font-size: 14px; }
-  .job-card .closing { font-size: 14px; }
-  .job-card .req-section p { font-size: 14px; }
-  .apply-btn { font-size: 15px; padding: 15px; }
+  .jobs-filter input { min-width: 0; width: 100%; font-size: 15px; }
 
   .form-row { grid-template-columns: 1fr; }
   .modal-content { padding: 24px; }
   .modal-header h3 { font-size: 20px; }
   .form-group label { font-size: 13px; }
   .form-group input, .form-group select { font-size: 15px; }
-  .consent { font-size: 14px; }
   .btn-cancel, .btn-submit { font-size: 15px; }
-
-  .tracker-summary { grid-template-columns: repeat(2, 1fr); }
-  .tracker-summary-card .ts-num { font-size: 26px; }
-  .tracker-summary-card .ts-lbl { font-size: 11px; }
-  .app-row .job-title { font-size: 15px; }
-  .app-row .app-date { font-size: 13px; }
-  .status-pill { font-size: 12px; }
 
   .footer-name { font-size: 18px; }
   .footer-tagline { font-size: 14px; }
-  .footer-pill { font-size: 11px; }
   .footer-links a { font-size: 13px; }
   .footer-copy { font-size: 12px; }
 }
@@ -1068,23 +868,27 @@ footer .container { position: relative; z-index: 2; }
 
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
-  .reveal, .reveal-stagger > * { opacity: 1; transform: none; }
 }
 
 
-.jobs-grid{display:block;}
-.job-row{padding:28px 0;border-top:1px solid var(--border);}
-.job-row:last-child{border-bottom:1px solid var(--border);}
-.job-row h3{font-family:var(--font-display);font-size:22px;color:var(--green-deep);font-weight:700;letter-spacing:-.01em;margin-bottom:4px;}
-.job-row .closing{color:var(--green-mid);font-size:13px;font-weight:700;margin-bottom:12px;}
-.job-detail{max-width:760px;}
-.job-detail p{font-size:15px;color:var(--muted);line-height:1.8;margin:0 0 8px;white-space:pre-line;}
-.job-detail .reqs strong{color:var(--ink);}
-.job-detail.clamped{display:-webkit-box;-webkit-line-clamp:3;line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
-.see-more{display:block;background:none;border:none;padding:0;margin:4px 0 0;color:var(--green-mid);font-weight:700;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;font-family:var(--font-body);}
-.see-more[hidden]{display:none;}
-.apply-link{display:inline-block;margin-top:16px;background:var(--green-mid);color:#fff;padding:11px 28px;border-radius:10px;font-weight:700;font-size:14px;text-decoration:none;letter-spacing:.03em;transition:background var(--transition-base);}
-.apply-link:hover{background:var(--green-dark);}
+.jobs-grid {display:block;}
+.job-row {padding:28px 0;border-top:1px solid var(--border);}
+.job-row:last-child {border-bottom:1px solid var(--border);}
+.job-row h3 {font-family:var(--font-display);font-size:22px;color:var(--green-deep);font-weight:700;letter-spacing:-.01em;margin-bottom:4px;}
+.job-row .closing {color:var(--green-mid);font-size:13px;font-weight:700;margin-bottom:12px;}
+.job-detail {max-width:760px;}
+.job-detail p {font-size:15px;color:var(--muted);line-height:1.8;margin:0 0 8px;white-space:pre-line;}
+.job-detail .reqs strong {color:var(--ink);}
+.job-detail.clamped {display:-webkit-box;-webkit-line-clamp:3;line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.see-more {display:block;background:none;border:none;padding:0;margin:4px 0 0;color:var(--green-mid);font-weight:700;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;font-family:var(--font-body);}
+.see-more[hidden] {display:none;}
+.apply-link {
+  display: inline-block; margin-top: 16px; background: var(--green-mid); color: #fff;
+  padding: 11px 26px; border-radius: 6px; font-weight: 700; font-size: 14px;
+  text-decoration: none; letter-spacing: 0.02em;
+  transition: background var(--transition-fast);
+}
+.apply-link:hover {background:var(--green-dark);}
 
 /* ===== Mobile single-view navigation (<=768px) ===== */
 @media (max-width: 768px) {
@@ -1097,10 +901,6 @@ footer .container { position: relative; z-index: 2; }
   html[data-view="jobs"] .hero { min-height: 0; height: 0; }
   html[data-view="about"] .hero-content,
   html[data-view="jobs"] .hero-content { display: none; }
-}
-
-@media (max-width: 768px) {
-  #heroCanvas, #footerParticles { display: none; }
 }
 
 /* ===== Mobile full-screen menu, same look as index (<=768px) ===== */
@@ -1140,7 +940,7 @@ footer .container { position: relative; z-index: 2; }
 
 /* ===== Mobile performance: no live blur, no endless animation, stable nav size (<=768px) ===== */
 @media (max-width: 768px) {
-  .hero-nav, .nav-scrolled .hero-nav, .hero-badge, .value-btn, .btn-outline {
+  .hero-nav, .nav-scrolled .hero-nav, .hero-badge, .btn-outline {
     backdrop-filter: none; -webkit-backdrop-filter: none;
   }
   .hero-nav { background: rgba(2, 18, 12, 0.78); transition: background 0.25s ease; }
@@ -1157,7 +957,6 @@ footer .container { position: relative; z-index: 2; }
   .hero-nav, .nav-scrolled .hero-nav, .nav-links, .nav-account { transition: none; }
 }
 </style>
-<link rel="preload" as="image" href="images/hero/hero-1.jpg">
 <script>(function(){var v=location.hash.replace('#','');document.documentElement.setAttribute('data-view',(v==='about'||v==='jobs')?v:'home');})();</script>
 </head>
 <body>
@@ -1189,15 +988,6 @@ footer .container { position: relative; z-index: 2; }
 </div>
 
 <div class="hero">
-  <div class="hero-slides" id="heroSlides" aria-hidden="true">
-    <div class="hero-slide" data-src="images/hero/hero-1.jpg"></div>
-    <div class="hero-slide" data-src="images/hero/hero-2.jpg"></div>
-    <div class="hero-slide" data-src="images/hero/hero-3.jpg"></div>
-    <div class="hero-slide" data-src="images/hero/hero-4.jpg"></div>
-    <div class="hero-slide" data-src="images/hero/hero-5.jpg"></div>
-  </div>
-  <canvas id="heroCanvas" aria-hidden="true"></canvas>
-
   <nav class="hero-nav">
     <div class="nav-links" id="navLinks">
       <a href="#" data-i18n="navHome">Home</a>
@@ -1205,28 +995,23 @@ footer .container { position: relative; z-index: 2; }
       <a href="#about" data-i18n="navAbout">About</a>
     </div>
     <div class="nav-menu-wrap" id="navMenuWrap">
-      <button class="nav-menu-btn" id="navMenuBtn" aria-label="Menu">
-        <span class="nav-menu-icon">&#9776;</span>
+      <button class="nav-menu-btn" id="navMenuBtn" aria-label="Menu" aria-haspopup="true" aria-expanded="false">
+        <span class="nav-menu-icon" aria-hidden="true"><span></span></span>
         <span class="nav-menu-label" id="navMenuLabel">Menu</span>
       </button>
       <div class="nav-dropdown" id="navDropdown">
+        <div class="nav-dropdown-heading">Explore</div>
         <a href="#" class="nav-drop-link" data-i18n="navHome">Home</a>
         <a href="#jobs" class="nav-drop-link" data-i18n="navJobs">Jobs</a>
         <a href="#about" class="nav-drop-link" data-i18n="navAbout">About</a>
-        <div class="nav-drop-divider"></div>
-        <div class="nav-drop-lang">
-          <button class="lang-btn active" id="btnLangENMobile">ENG</button>
-          <button class="lang-btn" id="btnLangNSOMobile">Sepedi</button>
-        </div>
+        <button class="nav-drop-authbtn" id="navMenuAuthBtn" data-i18n="navSignIn">Sign In</button>
+        <a href="/tracker.html" class="nav-drop-link" id="navMenuApplications" hidden>My Applications</a>
+        <button class="nav-drop-authbtn signed-in" id="navMenuSignOutBtn" hidden>Sign Out</button>
       </div>
     </div>
   </nav>
 
   <div class="nav-account" id="navAccount">
-    <div class="lang-switcher" id="navLangDesktop" title="Language / Polelo">
-      <button class="lang-btn active" id="btnLangEN">ENG</button>
-      <button class="lang-btn" id="btnLangNSO">Sepedi</button>
-    </div>
     <button class="nav-auth-btn" id="navAuthBtn" data-i18n="navSignIn">Sign In</button>
     <div class="nav-avatar-wrap">
       <button class="nav-avatar" id="navAvatarBtn" aria-label="Account menu" aria-haspopup="true" aria-expanded="false"><span id="navAvatarInitials">?</span></button>
@@ -1243,24 +1028,6 @@ footer .container { position: relative; z-index: 2; }
     <div class="hero-badge" data-i18n="heroBadge">BKS COMMUNITY JOB CENTER</div>
     <h1 data-i18n-html="heroH1">Built to Connect Every Heart<br><span>to Every Opportunity</span></h1>
     <p class="hero-sub" data-i18n="heroSub">Empowering local communities through fair and transparent job access</p>
-    <div class="hero-values">
-      <button class="value-btn" id="vbFair" data-vb="fair">
-        <span class="vb-label" data-i18n="vbFairLabel">&#9670; Fair</span>
-        <div class="value-tooltip" data-i18n="vbFairTip">Every community member has an equal opportunity to apply. No favouritism, no exclusions — your application is judged on what you bring, not who you know. Our mission is to ensure that jobs reach the people who deserve them most.</div>
-      </button>
-      <button class="value-btn" id="vbTransparent" data-vb="transparent">
-        <span class="vb-label" data-i18n="vbTransparentLabel">&#9670; Transparent</span>
-        <div class="value-tooltip" data-i18n="vbTransparentTip">Every application submitted is recorded with a date and time stamp. Nothing is lost, changed, or deleted quietly. The Local Committee and Traditional Authority can review the full record at any time — creating accountability for all.</div>
-      </button>
-      <button class="value-btn" id="vbMerit" data-vb="merit">
-        <span class="vb-label" data-i18n="vbMeritLabel">&#9670; Merit-Based</span>
-        <div class="value-tooltip" data-i18n="vbMeritTip">Selection is guided by qualifications, experience, and the requirements of the job — not by personal connections or random draws. BKS ensures the right people are seen for the right opportunities, strengthening both the community and the mine.</div>
-      </button>
-      <button class="value-btn" id="vbPopia" data-vb="popia">
-        <span class="vb-label" data-i18n="vbPopiaLabel">&#9670; Built Around POPIA</span>
-        <div class="value-tooltip" data-i18n="vbPopiaTip">Your personal information — including your ID document and CV — is stored securely and handled in line with the Protection of Personal Information Act (POPIA). Your information is not shared with any mine or third party at this time.</div>
-      </button>
-    </div>
     <div class="hero-btns">
       <a href="#jobs" class="btn-primary" data-i18n="heroBtnJobs">Browse Open Jobs</a>
       <a href="#about" class="btn-outline" data-i18n="heroBtnAbout">Learn How It Works</a>
@@ -1268,56 +1035,10 @@ footer .container { position: relative; z-index: 2; }
   </div>
 </div>
 
-<div class="section about-section" id="about">
-  <div id="aboutParticles" class="particle-layer" aria-hidden="true"></div>
-  <div class="container">
-    <div class="about-grid">
-      <div class="reveal">
-        <div class="about-badge" data-i18n="aboutBadge">ABOUT US</div>
-        <h2 class="about-title" data-i18n-html="aboutTitle">Built for local communities.<br>Powered by local leadership.</h2>
-        <p class="about-text">BKS Community Job Center is built to connect local families with mine employment opportunities — fairly, transparently, and on merit.</p>
-        <p class="about-text">We work alongside traditional leadership and local committees — not around them — bringing digital efficiency to a process that directly impacts livelihoods across our communities.</p>
-      </div>
-      <div class="feature-cards reveal">
-        <div class="feature-card">
-          <div class="feature-icon"><svg fill="none" stroke="#0F6E56" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
-          <div>
-            <h4>Regulatory &amp; Legislative Alignment</h4>
-            <p>The BKS Portal is fully aligned with the Mineral and Petroleum Resources Development Act (MPRDA), Act No. 28 of 2002, and supports the Department of Mineral Resources and Energy (DMRE) regulatory framework — including Social and Labour Plan (SLP) obligations.</p>
-          </div>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon"><svg fill="none" stroke="#0F6E56" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a7 7 0 0 1 13 0"/></svg></div>
-          <div>
-            <h4>Community-Led Governance</h4>
-            <p>We are committed to meaningful stakeholder engagement — respecting traditional leadership, their structures, relevant communities, and all interested and affected parties in the candidate selection process.</p>
-          </div>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon"><svg fill="none" stroke="#0F6E56" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
-          <div><h4>Every application recorded</h4><p>All submissions are securely stored and tracked — no application is lost or overlooked.</p></div>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon"><svg fill="none" stroke="#0F6E56" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
-          <div><h4>Built around POPIA &amp; secure</h4><p>Your personal information is handled in line with POPIA principles and kept private.</p></div>
-        </div>
-      </div>
-    </div>
-    <div class="about-stats reveal-stagger">
-      <div class="stat-item"><div class="val">100%</div><div class="lbl">Community focused</div></div>
-      <div class="stat-item"><div class="val">Secure</div><div class="lbl">Cloud-based storage</div></div>
-      <div class="stat-item"><div class="val">Fair</div><div class="lbl">Merit-based selection</div></div>
-      <div class="stat-item"><div class="val">POPIA</div><div class="lbl">Privacy by design</div></div>
-    </div>
-  </div>
-</div>
-
 <div class="section jobs-section" id="jobs">
-  <div id="jobsParticles" class="particle-layer" aria-hidden="true"></div>
   <div class="container">
-    <div style="text-align:center;margin-bottom:10px;"><span class="section-badge">MINE OPPORTUNITIES</span></div>
-    <h2 class="section-title reveal" data-i18n="jobsTitle">Current Job Openings</h2>
-    <p class="section-subtitle reveal" data-i18n="jobsSub">Jobs allocated for local communities — fair, transparent, and merit-based</p>
+    <h2 class="section-title" data-i18n="jobsTitle">Current Job Openings</h2>
+    <p class="section-subtitle" data-i18n="jobsSub">Jobs allocated for local communities — fair, transparent, and merit-based</p>
     <div class="loc-notice jobs-notice" role="note">
       <div class="loc-notice-head">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
@@ -1327,13 +1048,6 @@ footer .container { position: relative; z-index: 2; }
     </div>
     <div class="jobs-filter">
       <input type="text" id="jobSearch" placeholder="Search by job title or keyword...">
-      <select id="jobCategory">
-        <option value="">All categories</option>
-        <option value="surface">Surface operations</option>
-        <option value="underground">Underground</option>
-        <option value="engineering">Engineering</option>
-        <option value="administration">Administration</option>
-      </select>
     </div>
     <div id="jobList" class="jobs-grid">
       <div class="loading"><div class="spinner"></div><p style="margin-top:14px;color:#78716c;font-size:14px;">Loading opportunities...</p></div>
@@ -1341,60 +1055,70 @@ footer .container { position: relative; z-index: 2; }
   </div>
 </div>
 
-<div id="authModal" class="modal">
-  <div class="modal-content" style="max-width:460px;">
-    <div class="modal-header"><h3>My Account</h3><button class="close-btn" id="closeAuthModal">&times;</button></div>
-    <div class="auth-tabs">
-      <div class="auth-tab active" id="tabSignIn">Sign In</div>
-      <div class="auth-tab" id="tabSignUp">Create Account</div>
-    </div>
-    <div class="auth-panel active" id="panelSignIn">
-      <div class="auth-msg" id="signinMsg"></div>
-      <div class="form-group"><label>Email Address</label><input type="email" id="siEmail" placeholder="your@email.com" autocomplete="email"></div>
-      <div class="form-group"><label>Password</label><input type="password" id="siPass" placeholder="Your password" autocomplete="current-password"></div>
-      <div class="modal-btns">
-        <button type="button" class="btn-cancel" id="cancelSignIn">Cancel</button>
-        <button type="button" class="btn-submit" id="doSignInBtn">Sign In</button>
+<div class="section about-section" id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div>
+        <div class="about-badge" data-i18n="aboutBadge">ABOUT US</div>
+        <h2 class="about-title" data-i18n-html="aboutTitle">Built for local communities.<br>Powered by local leadership.</h2>
+        <p class="about-text">BKS Community Job Center is built to connect local families with mine employment opportunities — fairly, transparently, and on merit.</p>
+        <p class="about-text">We work alongside traditional leadership and local committees — not around them — bringing digital efficiency to a process that directly impacts livelihoods across our communities.</p>
       </div>
-    </div>
-    <div class="auth-panel" id="panelSignUp">
-      <div class="auth-msg" id="signupMsg"></div>
-      <div class="form-group"><label>Full Name *</label><input type="text" id="suName" placeholder="Your full name" autocomplete="name"></div>
-      <div class="form-group"><label>Email Address *</label><input type="email" id="suEmail" placeholder="your@email.com" autocomplete="email"></div>
-      <div class="form-row">
-        <div class="form-group"><label>Phone</label><input type="tel" id="suPhone" placeholder="10-digit number"></div>
-        <div class="form-group"><label>ID Number</label><input type="text" id="suId" maxlength="13" placeholder="13-digit ID"></div>
-      </div>
-      <div class="form-group">
-        <label>Password * <span class="pass-hint" id="passHint"></span></label>
-        <input type="password" id="suPass" placeholder="Min 8 chars, include a number" autocomplete="new-password">
-        <div class="pass-strength" id="passStrength"></div>
-      </div>
-      <div class="form-group"><label>Confirm Password *</label><input type="password" id="suPass2" placeholder="Repeat password" autocomplete="new-password"></div>
-      <div class="modal-btns">
-        <button type="button" class="btn-cancel" id="cancelSignUp">Cancel</button>
-        <button type="button" class="btn-submit" id="doSignUpBtn">Create Account</button>
-      </div>
+      <dl class="principles">
+        <div class="principle"><dt data-i18n="vbFairLabel">Fair</dt><dd data-i18n="vbFairTip">Every community member has an equal opportunity to apply. No favouritism, no exclusions — your application is judged on what you bring, not who you know. Our mission is to ensure that jobs reach the people who deserve them most.</dd></div>
+        <div class="principle"><dt data-i18n="vbTransparentLabel">Transparent</dt><dd data-i18n="vbTransparentTip">Every application submitted is recorded with a date and time stamp. Nothing is lost, changed, or deleted quietly. The Local Committee and Traditional Authority can review the full record at any time — creating accountability for all.</dd></div>
+        <div class="principle"><dt data-i18n="vbMeritLabel">Merit-Based</dt><dd data-i18n="vbMeritTip">Selection is guided by qualifications, experience, and the requirements of the job — not by personal connections or random draws. BKS ensures the right people are seen for the right opportunities, strengthening both the community and the mine.</dd></div>
+        <div class="principle"><dt data-i18n="vbPopiaLabel">Built Around POPIA</dt><dd data-i18n="vbPopiaTip">Your personal information — including your ID document and CV — is stored securely and handled in line with the Protection of Personal Information Act (POPIA). Your information is not shared with any mine or third party at this time.</dd></div>
+        <div class="principle"><dt>Community-Led Governance</dt><dd>We are committed to meaningful stakeholder engagement — respecting traditional leadership, their structures, relevant communities, and all interested and affected parties in the candidate selection process.</dd></div>
+        <div class="principle"><dt>Regulatory &amp; Legislative Alignment</dt><dd>The BKS Portal is fully aligned with the Mineral and Petroleum Resources Development Act (MPRDA), Act No. 28 of 2002, and supports the Department of Mineral Resources and Energy (DMRE) regulatory framework — including Social and Labour Plan (SLP) obligations.</dd></div>
+      </dl>
     </div>
   </div>
 </div>
 
-<div id="trackerModal" class="modal">
-  <div class="modal-content" style="max-width:620px;">
-    <div class="modal-header"><h3>My Applications</h3><button class="close-btn" id="closeTrackerModal">&times;</button></div>
-    <div id="trackerContent">
-      <div class="loading"><div class="spinner"></div><p style="margin-top:14px;color:#78716c;">Loading...</p></div>
+<div id="authModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="modal-content" style="max-width:460px;">
+    <div class="modal-header"><h3 id="authTitle">My Account</h3><button type="button" class="close-btn" id="closeAuthModal" aria-label="Close">&times;</button></div>
+    <div class="auth-tabs" role="tablist">
+      <button type="button" class="auth-tab active" id="tabSignIn" role="tab" aria-selected="true" aria-controls="panelSignIn">Sign In</button>
+      <button type="button" class="auth-tab" id="tabSignUp" role="tab" aria-selected="false" aria-controls="panelSignUp">Create Account</button>
     </div>
+    <form class="auth-panel active" id="panelSignIn" role="tabpanel" aria-labelledby="tabSignIn" novalidate>
+      <div class="auth-msg" id="signinMsg" role="status" aria-live="polite"></div>
+      <div class="form-group"><label for="siEmail">Email Address</label><input type="email" id="siEmail" placeholder="your@email.com" autocomplete="email"></div>
+      <div class="form-group"><label for="siPass">Password</label><input type="password" id="siPass" placeholder="Your password" autocomplete="current-password"></div>
+      <div class="modal-btns">
+        <button type="button" class="btn-cancel" id="cancelSignIn">Cancel</button>
+        <button type="submit" class="btn-submit" id="doSignInBtn">Sign In</button>
+      </div>
+    </form>
+    <form class="auth-panel" id="panelSignUp" role="tabpanel" aria-labelledby="tabSignUp" novalidate>
+      <div class="auth-msg" id="signupMsg" role="status" aria-live="polite"></div>
+      <div class="form-group"><label for="suName">Full Name *</label><input type="text" id="suName" placeholder="Your full name" autocomplete="name"></div>
+      <div class="form-group"><label for="suEmail">Email Address *</label><input type="email" id="suEmail" placeholder="your@email.com" autocomplete="email"></div>
+      <div class="form-row">
+        <div class="form-group"><label for="suPhone">Phone</label><input type="tel" id="suPhone" placeholder="10-digit number" autocomplete="tel" inputmode="tel"></div>
+        <div class="form-group"><label for="suId">ID Number</label><input type="text" id="suId" maxlength="13" placeholder="13-digit ID" inputmode="numeric" autocomplete="off"></div>
+      </div>
+      <div class="form-group">
+        <label for="suPass">Password * <span class="pass-hint" id="passHint"></span></label>
+        <input type="password" id="suPass" placeholder="At least 8 characters" autocomplete="new-password">
+        <div class="pass-strength" id="passStrength"></div>
+      </div>
+      <div class="form-group"><label for="suPass2">Confirm Password *</label><input type="password" id="suPass2" placeholder="Repeat password" autocomplete="new-password"></div>
+      <div class="modal-btns">
+        <button type="button" class="btn-cancel" id="cancelSignUp">Cancel</button>
+        <button type="submit" class="btn-submit" id="doSignUpBtn">Create Account</button>
+      </div>
+    </form>
   </div>
 </div>
 
 <footer>
   <canvas class="net-bg" data-net-bg data-density="9000" data-density-mobile="3500" data-static-mobile aria-hidden="true"></canvas>
-  <div id="footerParticles" class="particle-layer" aria-hidden="true"></div>
   <div class="container">
     <p class="footer-name">BKS Community Job Center</p>
     <p class="footer-tagline">Built to Connect Our Homes to Mine Opportunities</p>
-    <div class="footer-pills"><span class="footer-pill">Fair Access</span><span class="footer-pill">Built Around POPIA</span><span class="footer-pill">Merit-Based</span></div>
     <div class="footer-links">
       <a id="footerPrivacyLink" href="/privacy.html">Privacy Notice</a>
       <a id="footerAdminLink" href="/admin.html">Admin Portal</a>
@@ -1412,50 +1136,7 @@ var LOC_KM     = parseFloat(_cfg.getAttribute('data-km'))   || 25;
 var LOC_GATE_ENABLED = false;
 var allJobs      = [];
 var currentUser  = null;
-
-
-function createGoldParticles(container, count, opacity, dark) {
-  var cv = document.createElement('canvas');
-  cv.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;';
-  container.appendChild(cv);
-  var ctx = cv.getContext('2d'), W, H, pts = [];
-  function rsz(){
-    W = cv.width  = container.offsetWidth  || window.innerWidth;
-    H = cv.height = container.offsetHeight || 400;
-  }
-  rsz();
-  window.addEventListener('resize', rsz, {passive:true});
-  var alpha = opacity || 0.18;
-  var color = dark ? '255,215,0' : '29,158,117';
-  for(var i = 0; i < (count||30); i++){
-    pts.push({
-      x:Math.random()*1920, y:Math.random()*1080,
-      r:Math.random()*1.8 + 0.4,
-      dx:(Math.random()-.5)*.25, dy:(Math.random()-.5)*.22,
-      o:Math.random()*alpha + alpha*.4
-    });
-  }
-  function draw(){
-    ctx.clearRect(0,0,W,H);
-    pts.forEach(function(p){
-      ctx.beginPath();
-      ctx.arc(p.x%W, p.y%H, p.r, 0, Math.PI*2);
-      ctx.fillStyle = 'rgba('+color+','+p.o+')';
-      ctx.fill();
-      p.x += p.dx; p.y += p.dy;
-      if(p.x < 0) p.x = W; if(p.x > W) p.x = 0;
-      if(p.y < 0) p.y = H; if(p.y > H) p.y = 0;
-    });
-    if(inView&&!document.hidden)requestAnimationFrame(draw);else running=false;
-  }
-  var inView=true,running=true;
-  function kick(){if(!running&&inView&&!document.hidden){running=true;requestAnimationFrame(draw);}}
-  if('IntersectionObserver' in window){
-    new IntersectionObserver(function(en){inView=en[0].isIntersecting;if(inView)rsz();kick();}).observe(container);
-  }
-  document.addEventListener('visibilitychange',kick);
-  draw();
-}
+var jobsLoaded   = false;
 
 
 function haversineKm(la1,lo1,la2,lo2){
@@ -1490,38 +1171,27 @@ document.getElementById('locAllowBtn').addEventListener('click',function(){
 document.getElementById('locSkip').addEventListener('click',function(){hideLocGate();});
 
 
-document.querySelectorAll('.value-btn').forEach(function(btn){
-  btn.addEventListener('click',function(e){
-    e.stopPropagation();
-    var isActive=btn.classList.contains('active');
-    document.querySelectorAll('.value-btn').forEach(function(b){b.classList.remove('active');});
-    if(!isActive) btn.classList.add('active');
-  });
-});
-document.addEventListener('click',function(e){
-  if(!e.target.closest('.value-btn'))
-    document.querySelectorAll('.value-btn').forEach(function(b){b.classList.remove('active');});
-});
-
-
 function loadJobs(){
   var jl=document.getElementById('jobList');
   jl.innerHTML='<div class="loading"><div class="spinner"></div><p style="margin-top:14px;color:#78716c;">'+(I18N[BKS_LANG]||I18N.en).jobsLoading+'</p></div>';
-  var jobsReq=window.__jobsReq||fetch('/api/get-jobs').then(function(r){ return r.json(); });
+  var jobsReq=window.__jobsReq||fetch('/api/get-jobs').then(function(r){ if(!r.ok) throw new Error('jobs'); return r.json(); });
   window.__jobsReq=null;
   jobsReq
-    .then(function(jobs){ allJobs = Array.isArray(jobs) ? jobs : []; renderJobs(allJobs); })
-    .catch(function(){ jl.innerHTML='<p style="color:#dc2626;text-align:center;padding:40px;">'+(I18N[BKS_LANG]||I18N.en).jobsError+'</p>'; });
+    .then(function(jobs){ allJobs = Array.isArray(jobs) ? jobs : []; jobsLoaded = true; renderJobs(filterJobs()); })
+    .catch(function(){ jobsLoaded = false; jl.innerHTML='<p style="color:#dc2626;text-align:center;padding:40px;">'+(I18N[BKS_LANG]||I18N.en).jobsError+'</p>'; });
 }
 
 function renderJobs(jobs){
   var jl=document.getElementById('jobList');
   if(!jl)return;
+  var T=I18N[BKS_LANG]||{},E=I18N.en;
   if(!jobs||!jobs.length){
-    jl.innerHTML='<div class="empty-state"><div class="empty-icon"><svg width="24" height="24" fill="none" stroke="#0F6E56" stroke-width="1.5" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg></div><h3>'+(I18N[BKS_LANG]||I18N.en).jobsEmpty+'</h3><p>'+(I18N[BKS_LANG]||I18N.en).jobsEmptySub+'</p></div>';
+    var filtered=allJobs.length>0;
+    var eTitle=filtered?(T.jobsNoMatch||E.jobsNoMatch):(T.jobsEmpty||E.jobsEmpty);
+    var eSub=filtered?(T.jobsNoMatchSub||E.jobsNoMatchSub):(T.jobsEmptySub||E.jobsEmptySub);
+    jl.innerHTML='<div class="empty-state"><h3>'+eTitle+'</h3><p>'+eSub+'</p></div>';
     return;
   }
-  var T=I18N[BKS_LANG]||{},E=I18N.en;
   var seeMore=T.jobsSeeMore||E.jobsSeeMore,seeLess=T.jobsSeeLess||E.jobsSeeLess;
   var html='';
   for(var i=0;i<jobs.length;i++){
@@ -1558,91 +1228,140 @@ function renderJobs(jobs){
 
 function escHtml(s){if(!s)return '';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 
-document.getElementById('jobSearch').addEventListener('input',function(){
-  var q=this.value.toLowerCase();
-  renderJobs(allJobs.filter(function(j){return j.title.toLowerCase().indexOf(q)!==-1||j.description.toLowerCase().indexOf(q)!==-1;}));
-});
+function filterJobs(){
+  var q=(document.getElementById('jobSearch').value||'').toLowerCase().trim();
+  if(!q)return allJobs;
+  return allJobs.filter(function(j){
+    return ((j.title||'')+' '+(j.description||'')+' '+(j.requirements||'')).toLowerCase().indexOf(q)!==-1;
+  });
+}
+document.getElementById('jobSearch').addEventListener('input',function(){renderJobs(filterJobs());});
 
 
 
 
-function openAuthModal(){document.getElementById('authModal').style.display='flex';switchAuthTab('signin');}
-function closeAuthModal(){document.getElementById('authModal').style.display='none';}
+var authReturnFocus=null;
+var NET_MSG='We could not reach the server. Check your connection and try again.';
+function authModalOpen(){return document.getElementById('authModal').style.display==='flex';}
+function openAuthModal(tab){
+  authReturnFocus=document.activeElement;
+  document.getElementById('authModal').style.display='flex';
+  switchAuthTab(tab||'signin');
+  setTimeout(function(){var f=document.querySelector('#authModal .auth-panel.active input');if(f)f.focus();},40);
+}
+function closeAuthModal(){
+  document.getElementById('authModal').style.display='none';
+  if(authReturnFocus&&authReturnFocus.focus)authReturnFocus.focus();
+  authReturnFocus=null;
+}
 document.getElementById('closeAuthModal').addEventListener('click',closeAuthModal);
 document.getElementById('cancelSignIn').addEventListener('click',closeAuthModal);
 document.getElementById('cancelSignUp').addEventListener('click',closeAuthModal);
+document.getElementById('authModal').addEventListener('mousedown',function(e){if(e.target===this)closeAuthModal();});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){closeAcctDrop();if(authModalOpen())closeAuthModal();return;}
+  if(e.key==='Tab'&&authModalOpen()){
+    var f=Array.prototype.filter.call(document.querySelectorAll('#authModal button, #authModal input'),function(el){return el.offsetParent!==null&&!el.disabled;});
+    if(!f.length)return;
+    var first=f[0],last=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+  }
+});
 document.getElementById('tabSignIn').addEventListener('click',function(){switchAuthTab('signin');});
 document.getElementById('tabSignUp').addEventListener('click',function(){switchAuthTab('signup');});
 function switchAuthTab(tab){
-  document.getElementById('tabSignIn').classList.toggle('active',tab==='signin');
-  document.getElementById('tabSignUp').classList.toggle('active',tab==='signup');
-  document.getElementById('panelSignIn').classList.toggle('active',tab==='signin');
-  document.getElementById('panelSignUp').classList.toggle('active',tab==='signup');
+  var isIn=tab==='signin';
+  document.getElementById('tabSignIn').classList.toggle('active',isIn);
+  document.getElementById('tabSignUp').classList.toggle('active',!isIn);
+  document.getElementById('tabSignIn').setAttribute('aria-selected',String(isIn));
+  document.getElementById('tabSignUp').setAttribute('aria-selected',String(!isIn));
+  document.getElementById('panelSignIn').classList.toggle('active',isIn);
+  document.getElementById('panelSignUp').classList.toggle('active',!isIn);
   document.getElementById('signinMsg').className='auth-msg';
   document.getElementById('signupMsg').className='auth-msg';
 }
 function showAuthMsg(id,type,text){var el=document.getElementById(id);el.className='auth-msg'+(type?' '+type:'');el.textContent=text;}
+function postJson(url,body){
+  return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){
+    return r.json().catch(function(){return {};});
+  });
+}
 
 document.getElementById('suPass').addEventListener('input',function(){
   var v=this.value,bar=document.getElementById('passStrength'),hint=document.getElementById('passHint');
-  bar.className='pass-strength';if(!v){hint.textContent='';return;}
+  bar.className='pass-strength';
+  if(!v){hint.textContent='';return;}
   var sc=0;if(v.length>=8)sc++;if(/[0-9]/.test(v))sc++;if(/[^A-Za-z0-9]/.test(v))sc++;
-  if(sc===1){bar.classList.add('weak');hint.textContent='Weak';}
+  if(sc<=1){bar.classList.add('weak');hint.textContent='Weak';}
   else if(sc===2){bar.classList.add('medium');hint.textContent='Medium';}
   else{bar.classList.add('strong');hint.textContent='Strong';}
 });
 
-document.getElementById('doSignInBtn').addEventListener('click',function(){
+document.getElementById('panelSignIn').addEventListener('submit',function(e){
+  e.preventDefault();
+  var btn=document.getElementById('doSignInBtn');
   var email=document.getElementById('siEmail').value.trim(),pass=document.getElementById('siPass').value;
   if(!email||!pass){showAuthMsg('signinMsg','error','Please enter your email and password.');return;}
-  showAuthMsg('signinMsg','','Signing in\u2026');
-  fetch('/api/sign-in', {
-    method: 'POST',
-    headers: {'Content-Type':'application/json'},
-    body: JSON.stringify({ email: email, password: pass })
-  })
-    .then(function(r){ return r.json(); })
-    .then(function(r){
-      if(r.success){
-        currentUser={token:r.token,fullName:r.fullName,email:r.email,phone:r.phone,idNumber:r.idNumber};
-        sessionStorage.setItem('bksUser',JSON.stringify(currentUser));
-        closeAuthModal(); updateNavAuthState();
-      } else {
-        showAuthMsg('signinMsg','error',r.message||'Sign in failed.');
-      }
-    })
-    .catch(function(err){ showAuthMsg('signinMsg','error','Error: '+(err.message||err)); });
+  btn.disabled=true;
+  showAuthMsg('signinMsg','info','Signing in\u2026');
+  postJson('/api/sign-in',{email:email,password:pass}).then(function(r){
+    if(r.success){
+      currentUser={token:r.token,fullName:r.fullName,email:r.email,phone:r.phone,idNumber:r.idNumber};
+      sessionStorage.setItem('bksUser',JSON.stringify(currentUser));
+      document.getElementById('siPass').value='';
+      closeAuthModal(); updateNavAuthState();
+    } else {
+      showAuthMsg('signinMsg','error',r.message||'Sign in failed. Please try again.');
+    }
+  }).catch(function(){ showAuthMsg('signinMsg','error',NET_MSG); }).then(function(){ btn.disabled=false; });
 });
-document.getElementById('siPass').addEventListener('keypress',function(e){if(e.key==='Enter')document.getElementById('doSignInBtn').click();});
 
-document.getElementById('doSignUpBtn').addEventListener('click',function(){
+document.getElementById('panelSignUp').addEventListener('submit',function(e){
+  e.preventDefault();
+  var btn=document.getElementById('doSignUpBtn'),m='signupMsg';
   var name=document.getElementById('suName').value.trim(),email=document.getElementById('suEmail').value.trim();
-  var phone=document.getElementById('suPhone').value.trim(),idNum=document.getElementById('suId').value.trim();
+  var phone=document.getElementById('suPhone').value.trim(),idNum=document.getElementById('suId').value.replace(/\D/g,'');
   var pass=document.getElementById('suPass').value,pass2=document.getElementById('suPass2').value;
-  if(!name||!email||!pass){showAuthMsg('signupMsg','error','Full name, email and password are required.');return;}
-  if(pass.length<8){showAuthMsg('signupMsg','error','Password must be at least 8 characters.');return;}
-  if(pass!==pass2){showAuthMsg('signupMsg','error','Passwords do not match.');return;}
-  showAuthMsg('signupMsg','','Creating your account\u2026');
-  fetch('/api/sign-up', {
-    method: 'POST',
-    headers: {'Content-Type':'application/json'},
-    body: JSON.stringify({ fullName: name, email: email, phone: phone, idNumber: idNum, password: pass })
-  })
-    .then(function(r){ return r.json(); })
-    .then(function(r){
-      if(r.success){ showAuthMsg('signupMsg','success',r.message); setTimeout(function(){switchAuthTab('signin');},1800); }
-      else { showAuthMsg('signupMsg','error',r.message||'Sign up failed.'); }
-    })
-    .catch(function(err){ showAuthMsg('signupMsg','error','Error: '+(err.message||err)); });
+  if(!name||!email||!pass){showAuthMsg(m,'error','Full name, email and password are required.');return;}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showAuthMsg(m,'error','Please enter a valid email address.');return;}
+  if(phone&&phone.replace(/\D/g,'').length<10){showAuthMsg(m,'error','Please enter a 10-digit phone number, or leave it blank.');return;}
+  if(idNum&&idNum.length!==13){showAuthMsg(m,'error','Your ID number must be 13 digits, or leave it blank.');return;}
+  if(pass.length<8){showAuthMsg(m,'error','Password must be at least 8 characters.');return;}
+  if(pass!==pass2){showAuthMsg(m,'error','Passwords do not match.');return;}
+  btn.disabled=true;
+  showAuthMsg(m,'info','Creating your account\u2026');
+  postJson('/api/sign-up',{fullName:name,email:email,phone:phone,idNumber:idNum,password:pass}).then(function(r){
+    if(r.success){
+      showAuthMsg(m,'success',r.message||'Account created. You can now sign in.');
+      document.getElementById('siEmail').value=email;
+      document.getElementById('suPass').value='';document.getElementById('suPass2').value='';
+      document.getElementById('passStrength').className='pass-strength';document.getElementById('passHint').textContent='';
+      setTimeout(function(){
+        switchAuthTab('signin');
+        showAuthMsg('signinMsg','success','Account created. Sign in to continue.');
+        document.getElementById('siPass').focus();
+      },1400);
+    } else {
+      showAuthMsg(m,'error',r.message||'Sign up failed. Please try again.');
+    }
+  }).catch(function(){ showAuthMsg(m,'error',NET_MSG); }).then(function(){ btn.disabled=false; });
 });
 
 
 function updateNavAuthState(){
   var acct=document.getElementById('navAccount');
   var signIn=document.getElementById('navAuthBtn');
+  var menuAuth=document.getElementById('navMenuAuthBtn');
+  var menuApps=document.getElementById('navMenuApplications');
+  var menuSignOut=document.getElementById('navMenuSignOutBtn');
   var nso=(BKS_LANG==='nso');
   signIn.textContent=nso?'Tsena':'Sign In';
+  menuAuth.textContent=nso?'Tsena':'Sign In';
   acct.classList.toggle('signed-in',!!currentUser);
+  menuAuth.hidden=!!currentUser;
+  menuApps.hidden=!currentUser;
+  menuSignOut.hidden=!currentUser;
   if(!currentUser){
     document.getElementById('navAcctDrop').classList.remove('open');
     document.getElementById('navAvatarBtn').classList.remove('open');
@@ -1654,6 +1373,8 @@ function updateNavAuthState(){
   document.getElementById('navAcctName').textContent=currentUser.fullName||'';
   document.getElementById('myAppsLink').textContent=nso?'Dikgopelo Tša Ka':'My Applications';
   document.getElementById('navSignOutBtn').textContent=nso?'Tswa':'Sign Out';
+  document.getElementById('navMenuApplications').textContent=nso?'Dikgopelo Tša Ka':'My Applications';
+  document.getElementById('navMenuSignOutBtn').textContent=nso?'Tswa':'Sign Out';
 }
 function closeAcctDrop(){
   var b=document.getElementById('navAvatarBtn');
@@ -1662,6 +1383,11 @@ function closeAcctDrop(){
   b.setAttribute('aria-expanded','false');
 }
 document.getElementById('navAuthBtn').addEventListener('click',function(){openAuthModal();});
+document.getElementById('navMenuAuthBtn').addEventListener('click',function(){
+  openAuthModal();
+  document.getElementById('navDropdown').classList.remove('open');
+  document.body.classList.remove('menu-open');
+});
 document.getElementById('navAvatarBtn').addEventListener('click',function(e){
   e.stopPropagation();
   var d=document.getElementById('navAcctDrop');
@@ -1681,64 +1407,21 @@ document.getElementById('myAppsLink').addEventListener('click',function(e){
 });
 document.getElementById('navSignOutBtn').addEventListener('click',function(){
   closeAcctDrop();
-  if(confirm('Sign out of your account?')){currentUser=null;sessionStorage.removeItem('bksUser');updateNavAuthState();}
+  currentUser=null;sessionStorage.removeItem('bksUser');updateNavAuthState();
 });
-
-
-function openTrackerModal(){
-  if(!currentUser){openAuthModal();return;}
-  document.getElementById('trackerModal').style.display='flex';
-  document.getElementById('trackerContent').innerHTML='<div class="loading"><div class="spinner"></div><p style="margin-top:14px;color:#78716c;">Loading your applications\u2026</p></div>';
-  fetch('/api/get-my-applications', {
-    method: 'POST',
-    headers: {'Content-Type':'application/json','Authorization':'Bearer '+(currentUser.token||'')},
-    body: '{}'
-  })
-    .then(function(r){
-      if(r.status===401){
-        currentUser=null;sessionStorage.removeItem('bksUser');updateNavAuthState();
-        document.getElementById('trackerModal').style.display='none';
-        openAuthModal();
-        throw new Error('Your session has expired. Please sign in again.');
-      }
-      return r.json();
-    })
-    .then(function(result){ renderMyApplications(result.apps, result.events); })
-    .catch(function(err){ document.getElementById('trackerContent').innerHTML='<p style="color:#dc2626;padding:20px;">Error: '+(err.message||err)+'</p>'; });
-}
-document.getElementById('closeTrackerModal').addEventListener('click',function(){document.getElementById('trackerModal').style.display='none';});
-
-function renderMyApplications(apps,events){
-  var c=document.getElementById('trackerContent');
-  if(!apps||!apps.length){
-    c.innerHTML='<div style="text-align:center;padding:36px;color:#78716c;">You have not submitted any applications yet.<br><br><a href="#jobs" onclick="document.getElementById(\'trackerModal\').style.display=\'none\'" style="color:#1D9E75;font-weight:700;">Browse open jobs &#8594;</a></div>';
-    return;
-  }
-  var counts={Pending:0,Reviewed:0,Shortlisted:0,Rejected:0};
-  apps.forEach(function(a){if(counts[a.status]!==undefined)counts[a.status]++;else counts.Pending++;});
-  var html='<div class="tracker-panel"><h4>Your Application History</h4><div class="tracker-summary">';
-  html+='<div class="tracker-summary-card"><div class="ts-num">'+apps.length+'</div><div class="ts-lbl">Total</div></div>';
-  html+='<div class="tracker-summary-card"><div class="ts-num" style="color:#854d0e;">'+counts.Pending+'</div><div class="ts-lbl">Pending</div></div>';
-  html+='<div class="tracker-summary-card"><div class="ts-num" style="color:#065f46;">'+counts.Shortlisted+'</div><div class="ts-lbl">Shortlisted</div></div>';
-  html+='<div class="tracker-summary-card"><div class="ts-num" style="color:#1e3a8a;">'+counts.Reviewed+'</div><div class="ts-lbl">Reviewed</div></div>';
-  html+='</div>';
-  apps.forEach(function(app){
-    var cls='status-'+(app.status||'Pending');
-    html+='<div class="app-row"><div class="app-row-header"><div><div class="job-title">'+escHtml(app.jobId)+'</div><div class="app-date">Submitted: '+escHtml(app.timestamp)+'</div></div><span class="status-pill '+cls+'">'+escHtml(app.status)+'</span></div>';
-    var jobEvs=(events||[]).filter(function(ev){return ev.jobId===app.jobId;});
-    if(jobEvs.length){
-      html+='<div class="timeline">';
-      jobEvs.forEach(function(ev,idx){
-        var dotCls=ev.eventType.toLowerCase().replace(/\s/g,''),last=idx===jobEvs.length-1;
-        html+='<div class="timeline-item"><div class="timeline-dot-wrap"><div class="timeline-dot '+dotCls+'"></div>'+(last?'':'<div class="timeline-line"></div>')+'</div><div class="timeline-content"><div class="timeline-label">'+escHtml(ev.eventType)+'</div><div class="timeline-detail">'+escHtml(ev.detail)+'</div><div class="timeline-time">'+escHtml(ev.timestamp)+'</div></div></div>';
-      });
-      html+='</div>';
-    }
-    html+='</div>';
-  });
-  html+='</div>';
-  c.innerHTML=html;
-}
+document.getElementById('navMenuApplications').addEventListener('click',function(e){
+  e.preventDefault();
+  sessionStorage.setItem('bksUser',JSON.stringify(currentUser));
+  window.location.href='/tracker.html';
+});
+document.getElementById('navMenuSignOutBtn').addEventListener('click',function(){
+  currentUser=null;
+  sessionStorage.removeItem('bksUser');
+  updateNavAuthState();
+  document.getElementById('navDropdown').classList.remove('open');
+  document.getElementById('navMenuBtn').classList.remove('open');
+  document.body.classList.remove('menu-open');
+});
 
 
 var BKS_LANG='en';
@@ -1765,17 +1448,19 @@ var I18N={
     jobsLoading:'Loading opportunities\u2026',
     jobsError:'Error loading jobs. Please refresh the page.',
     jobsEmpty:'No openings at the moment',
+    jobsNoMatch:'No jobs match your search',
+    jobsNoMatchSub:'Try a different word, or clear the search to see every opening.',
     jobsEmptySub:'New opportunities are posted as they become available. Please check back soon.',
     jobsApplyBtn:'Apply Now',jobsSeeMore:'See more',jobsSeeLess:'See less',jobsClosing:'Closing:',jobsReqs:'Requirements',
     applySubmit:'Submit Application',applySubmitting:'Submitting\u2026 please wait',
     passWeak:'Weak',passMedium:'Medium',passStrong:'Strong',
-    vbFairLabel:'\u25C6 Fair',
+    vbFairLabel:'Fair',
     vbFairTip:'Every community member has an equal opportunity to apply. No favouritism, no exclusions \u2014 your application is judged on what you bring, not who you know. Our mission is to ensure that jobs reach the people who deserve them most.',
-    vbTransparentLabel:'\u25C6 Transparent',
+    vbTransparentLabel:'Transparent',
     vbTransparentTip:'Every application submitted is recorded with a date and time stamp. Nothing is lost, changed, or deleted quietly. The Local Committee and Traditional Authority can review the full record at any time \u2014 creating accountability for all.',
-    vbMeritLabel:'\u25C6 Merit-Based',
+    vbMeritLabel:'Merit-Based',
     vbMeritTip:'Selection is guided by qualifications, experience, and the requirements of the job \u2014 not by personal connections or random draws. BKS ensures the right people are seen for the right opportunities, strengthening both the community and the mine.',
-    vbPopiaLabel:'\u25C6 Built Around POPIA',
+    vbPopiaLabel:'Built Around POPIA',
     vbPopiaTip:'Your personal information \u2014 including your ID document and CV \u2014 is stored securely and handled in line with the Protection of Personal Information Act (POPIA). Your information is not shared with any mine or third party at this time.'
   },
   nso:{
@@ -1804,39 +1489,29 @@ var I18N={
     jobsApplyBtn:'Kgopela',jobsClosing:'Fetsa:',jobsReqs:'Dinyakwa',
     applySubmit:'Kgopela',applySubmitting:'Re a romela\u2026 emela',
     passWeak:'Bonolo',passMedium:'Bogare',passStrong:'Maatla',
-    vbFairLabel:'\u25C6 Toka',
+    vbFairLabel:'Toka',
     vbFairTip:'Maloko kamoka a set\u0161haba ba na le monyetla wa go lekana wa go kgopela mebereko. Ga go kgethwe ka gore o tseba mang ebile ga re hlaole \u2014 kgopelo ya gago e ya le ka se o se tsebago, eseng taba ya gore o tseba mang. Maikemi\u0161et\u0161o a rena ke go netefatsa gore me\u0161omo e fihlelela batho bao ba e hlokago ka nnete.',
-    vbTransparentLabel:'\u25C6 Ponagat\u0161o',
+    vbTransparentLabel:'Ponagat\u0161o',
     vbTransparentTip:'Dikgopelo kamoka di rometšwego di rekotilwe ka let\u0161atši le nako. Ga go na le seo se lahlwago, se fetošwago, goba se phimolwago ka sephiring. Komiti ya Selegae le Bolaodi ba Set\u0161o ba ka sekaseka rekoto kamoka nako efe le efe \u2014 go bopa boikarabelo go batho kamoka.',
-    vbMeritLabel:'\u25C6 Maemo a tsebo',
+    vbMeritLabel:'Maemo a tsebo',
     vbMeritTip:'Kgetho e hlahlojwa ka dithuto, boitemogelo, le dinyakwa t\u0161a mo\u0161omo \u2014 e seng ka dikgokagano t\u0161a batho goba gono "topa yes". BKS e netefat\u0161a gore batho ba maleba ba boniwa menyetleng ya maleba, go matlafat\u0161a set\u0161haba le moepo.',
-    vbPopiaLabel:'\u25C6 Molao wa POPIA',
+    vbPopiaLabel:'Molao wa POPIA',
     vbPopiaTip:'Tshedimo\u0161o ya gago ya motho \u2014 go akaret\u0161wa tokomane ya boitsebi\u0161o le CV \u2014 di bolokwa ka polokego mme e laolwa ka go latela melao ya Popia ya T\u0161hiret\u0161o ya Tshedimo\u0161o ya Motho (POPIA). Tshedimo\u0161o ya gago ga e abelwe moepo goba mokgatlo o mongwe ga bjale.'
   }
 };
 
 function applyLang(lang){
   BKS_LANG=lang;
+  document.documentElement.lang=(lang==='nso')?'nso':'en';
   var d=I18N[lang]||I18N.en;
   document.querySelectorAll('[data-i18n]').forEach(function(el){var k=el.getAttribute('data-i18n');if(d[k]!==undefined)el.textContent=d[k];});
   document.querySelectorAll('[data-i18n-html]').forEach(function(el){var k=el.getAttribute('data-i18n-html');if(d[k]!==undefined)el.innerHTML=d[k];});
-  document.getElementById('btnLangEN').classList.toggle('active',lang==='en');
-  document.getElementById('btnLangNSO').classList.toggle('active',lang==='nso');
-  if(btnLangENMobileEl) btnLangENMobileEl.classList.toggle('active',lang==='en');
-  if(btnLangNSOMobileEl) btnLangNSOMobileEl.classList.toggle('active',lang==='nso');
   updateNavAuthState();
-  renderJobs(allJobs);
+  if(jobsLoaded)renderJobs(filterJobs());
   var dropLinks=document.querySelectorAll('.nav-drop-link[data-i18n]');
   dropLinks.forEach(function(el){var k=el.getAttribute('data-i18n');if(d[k]!==undefined)el.textContent=d[k];});
-  try{localStorage.setItem('bksLang',lang);}catch(e){}
 }
-function initLang(){var s='en';try{s=localStorage.getItem('bksLang')||'en';}catch(e){}applyLang(s);}
-document.getElementById('btnLangEN').addEventListener('click',function(){applyLang('en');});
-document.getElementById('btnLangNSO').addEventListener('click',function(){applyLang('nso');});
-var btnLangENMobileEl = document.getElementById('btnLangENMobile');
-var btnLangNSOMobileEl = document.getElementById('btnLangNSOMobile');
-if(btnLangENMobileEl) btnLangENMobileEl.addEventListener('click',function(){applyLang('en');});
-if(btnLangNSOMobileEl) btnLangNSOMobileEl.addEventListener('click',function(){applyLang('nso');});
+function initLang(){applyLang('en');}
 
 
 function startApp(){
@@ -1845,56 +1520,12 @@ function startApp(){
   updateNavAuthState();
   if(LOC_GATE_ENABLED)showLocGate();
   loadJobs();
-  startAnimations();
+  startNav();
 }
 if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',startApp);}else{startApp();}
 
 
-function startAnimations(){
-
-  (function(){
-    var cv=document.getElementById('heroCanvas');if(!cv||window.matchMedia('(max-width: 768px)').matches)return;
-    var ctx=cv.getContext('2d'),W,H,pts=[];
-    function rsz(){W=cv.width=cv.offsetWidth;H=cv.height=cv.offsetHeight;}
-    rsz();window.addEventListener('resize',rsz,{passive:true});
-    for(var i=0;i<60;i++)pts.push({x:Math.random()*1920,y:Math.random()*1080,r:Math.random()*2+.4,dx:(Math.random()-.5)*.3,dy:(Math.random()-.5)*.3,o:Math.random()*.4+.1});
-    (function draw(){
-      ctx.clearRect(0,0,W,H);
-      pts.forEach(function(p){ctx.beginPath();ctx.arc(p.x%W,p.y%H,p.r,0,Math.PI*2);ctx.fillStyle='rgba(255,215,0,'+p.o+')';ctx.fill();p.x+=p.dx;p.y+=p.dy;if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;});
-      requestAnimationFrame(draw);
-    })();
-  })();
-
-
-  createGoldParticles(document.getElementById('aboutParticles'),   25, 0.12, false);
-  createGoldParticles(document.getElementById('jobsParticles'),    35, 0.16, true);
-  if(!window.matchMedia('(max-width: 768px)').matches)createGoldParticles(document.getElementById('footerParticles'),  40, 0.22, true);
-
-
-  if(!('IntersectionObserver' in window))return;
-  var obs=new IntersectionObserver(function(entries){entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add('visible');obs.unobserve(en.target);}});},{threshold:0.12,rootMargin:'0px 0px -40px 0px'});
-  document.querySelectorAll('.reveal,.reveal-stagger').forEach(function(el){obs.observe(el);});
-
-
-  var sObs=new IntersectionObserver(function(entries){
-    entries.forEach(function(en){
-      if(!en.isIntersecting)return;
-      var el=en.target,val=el.querySelector('.val');
-      if(!val||el.dataset.counted)return;el.dataset.counted='1';
-      var txt=val.textContent.trim(),num=parseFloat(txt.replace(/[^0-9.]/g,'')),suf=txt.replace(/[0-9.]/g,'');
-      if(isNaN(num)||!num){val.style.opacity='0';setTimeout(function(){val.style.transition='opacity .5s';val.style.opacity='1';},100);sObs.unobserve(el);return;}
-      var t0=null,dur=1200;
-      (function step(ts){if(!t0)t0=ts;var p=Math.min((ts-t0)/dur,1),e=1-Math.pow(1-p,3);val.textContent=(Number.isInteger(num)?Math.round(e*num):Math.round(e*num*10)/10)+suf;if(p<1)requestAnimationFrame(step);else val.textContent=txt;})(performance.now());
-      sObs.unobserve(el);
-    });
-  },{threshold:.4});
-  document.querySelectorAll('.stat-item').forEach(function(el){sObs.observe(el);});
-
-
-  var bar=document.createElement('div');
-  bar.style.cssText='position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(to right,#1D9E75,#ffd700);z-index:99999;pointer-events:none;transition:width .1s linear;';
-  if(!window.matchMedia('(max-width: 768px)').matches)document.body.appendChild(bar);
-
+function startNav(){
 
   var navMenuBtn=document.getElementById('navMenuBtn');
   var navDropdown=document.getElementById('navDropdown');
@@ -1902,6 +1533,7 @@ function startAnimations(){
   function setMenu(open){
     navDropdown.classList.toggle('open',open);
     navMenuBtn.classList.toggle('open',open);
+    navMenuBtn.setAttribute('aria-expanded',String(open));
     document.body.classList.toggle('menu-open',open);
   }
   navMenuBtn.addEventListener('click',function(e){
@@ -1915,12 +1547,13 @@ function startAnimations(){
     a.addEventListener('click',function(){setMenu(false);});
   });
   window.addEventListener('resize',function(){if(window.innerWidth>768)setMenu(false);});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')setMenu(false);});
 
 
   var allSecs=[{id:'',href:'#'},{id:'jobs',href:'#jobs'},{id:'about',href:'#about'}];
   function getNavLink(href){return document.querySelector('.nav-links a[href="'+href+'"]');}
   function getDropLink(href){return document.querySelector('.nav-drop-link[href="'+href+'"]');}
-  var ticking=false,lastScrolled=null,lastPct=-1,lastLabel=null;
+  var ticking=false,lastScrolled=null,lastLabel=null;
   function runScroll(){
     ticking=false;
     var sy=window.scrollY;
@@ -1928,18 +1561,13 @@ function startAnimations(){
     var view=curView();
     var scrolled=sy>60||(mobile&&view!=='home');
     if(scrolled!==lastScrolled){document.body.classList.toggle('nav-scrolled',scrolled);lastScrolled=scrolled;}
-    if(bar.parentNode){
-      var max=document.documentElement.scrollHeight-window.innerHeight;
-      var pct=max>0?Math.min(sy/max*100,100):0;
-      if(Math.abs(pct-lastPct)>=0.5){bar.style.width=pct+'%';lastPct=pct;}
-    }
-    var active='#';
+    var active='#',best=-1;
     if(mobile){
       active=(view==='home')?'#':'#'+view;
     }else{
       allSecs.slice(1).forEach(function(s){
         var sec=document.getElementById(s.id);
-        if(sec&&sy+140>=sec.offsetTop)active=s.href;
+        if(sec&&sy+140>=sec.offsetTop&&sec.offsetTop>best){best=sec.offsetTop;active=s.href;}
       });
     }
     allSecs.forEach(function(s){
@@ -1966,41 +1594,6 @@ function startAnimations(){
   window.addEventListener('scroll',onScroll,{passive:true});
   applyView(false);
 }
-</script>
-<script>
-(function(){
-  var wrap=document.getElementById('heroSlides');if(!wrap)return;
-  var slides=wrap.querySelectorAll('.hero-slide');if(slides.length<2)return;
-  var i=0,timer=null,busy=false,INTERVAL=6000,FADE=1600;
-  function load(s){if(!s.style.backgroundImage){s.style.backgroundImage='url('+s.getAttribute('data-src')+')';}}
-  load(slides[0]);slides[0].classList.add('active');
-  function swap(n){
-    var old=slides[i],nw=slides[n];
-    load(nw);
-    nw.classList.add('next');
-    requestAnimationFrame(function(){requestAnimationFrame(function(){
-      old.classList.remove('active');old.classList.add('prev');
-      nw.classList.remove('next');nw.classList.add('active');
-      i=n;
-      setTimeout(function(){old.classList.remove('prev');busy=false;},FADE+100);
-    });});
-  }
-  function next(){
-    if(busy||document.hidden)return;
-    busy=true;
-    var n=(i+1)%slides.length;
-    var img=new Image();
-    var go=function(){swap(n);};
-    img.onerror=go;
-    img.onload=function(){if(img.decode){img.decode().then(go,go);}else{go();}};
-    img.src=slides[n].getAttribute('data-src');
-  }
-  function start(){if(!timer)timer=setInterval(next,INTERVAL);}
-  function stop(){clearInterval(timer);timer=null;}
-  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  document.addEventListener('visibilitychange',function(){document.hidden?stop():start();});
-  window.addEventListener('load',start);
-})();
 </script>
 <script src="/bg-network.js" defer></script>
 </body>

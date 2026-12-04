@@ -12,3 +12,6 @@ private/
 .env.*
 !.env.example
 hero-originals/
+
+# Local Netlify folder
+.netlify

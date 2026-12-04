@@ -771,7 +771,7 @@ function renderTracker(apps, events){
     html+='<div class="app-card">';
 
     html+='<div class="card-head h-'+escHtml(status)+'">';
-    html+='<div><div class="card-job-name">'+escHtml(app.jobId)+'</div>';
+    html+='<div><div class="card-job-name">'+escHtml(app.jobTitle||app.jobId)+'</div>';
     html+='<div class="card-meta"><span>'+escHtml(tl('lblSubmitted'))+' '+escHtml(fmtDate(app.timestamp))+'</span>';
     if(app.timestamp){html+='<span class="meta-sep"></span><span class="elapsed-chip">'+elapsed(app.timestamp)+'</span>';}
     html+='</div></div>';

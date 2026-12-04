@@ -28,10 +28,19 @@ exports.handler = async function (event) {
 
     if (eventsErr) throw eventsErr;
 
+    const jobIds = Array.from(new Set((apps || []).map(a => a.job_id).filter(Boolean)));
+    const titles = {};
+    if (jobIds.length) {
+      const { data: jobs, error: jobsErr } = await supabase.from('jobs').select('id, title').in('id', jobIds);
+      if (jobsErr) throw jobsErr;
+      (jobs || []).forEach(j => { titles[j.id] = j.title; });
+    }
+
     const formattedApps = (apps || []).map(a => ({
       timestamp: a.submitted_at,
       name: a.name,
       jobId: a.job_id,
+      jobTitle: titles[a.job_id] || '',
       status: a.status || 'Pending'
     }));
 

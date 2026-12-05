@@ -143,6 +143,9 @@ tr:hover td{background:rgba(29,158,117,0.05);}
     <div class="nav-item" id="navContacts">
       <svg fill="currentColor" viewBox="0 0 24 24"><path d="M4 4h16v12H7l-3 3V4zm3 4v2h10V8H7zm0 4v2h7v-2H7z"/></svg>Contact Enquiries
     </div>
+    <div class="nav-item" id="navDataRequests">
+      <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-2h2zm0-4h-2V7h2z"/></svg>Data Deletion Requests
+    </div>
     <button class="logout-btn" id="logoutBtn">
       <svg fill="currentColor" viewBox="0 0 24 24" style="width:15px;height:15px;"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>Logout
     </button>
@@ -177,6 +180,11 @@ tr:hover td{background:rgba(29,158,117,0.05);}
     <div id="contactsTab" class="tab-content">
       <div class="top-bar"><h2>Contact Enquiries</h2><div class="date">Mark an enquiry replied after responding outside the portal</div></div>
       <div class="content-card"><div id="contactsTable"></div></div>
+    </div>
+
+    <div id="dataRequestsTab" class="tab-content">
+      <div class="top-bar"><h2>Data Deletion Requests</h2><div class="date">Review requests before permanently removing account-linked data</div></div>
+      <div class="content-card"><p>Approving a request permanently deletes the account, its linked applications, uploaded documents, and event history. Decline only where there is a lawful reason to retain the data, and provide a reason.</p><div id="dataDeletionRequestsTable"></div></div>
     </div>
   </div>
 </div>
@@ -261,10 +269,11 @@ document.getElementById('navDashboard').addEventListener('click', function(){swi
 document.getElementById('navJobs').addEventListener('click', function(){switchTab('jobs');});
 document.getElementById('navApps').addEventListener('click', function(){switchTab('applications');});
 document.getElementById('navContacts').addEventListener('click', function(){switchTab('contacts');});
+document.getElementById('navDataRequests').addEventListener('click', function(){switchTab('dataRequests');});
 document.getElementById('viewAllBtn').addEventListener('click', function(){switchTab('applications');});
 
 function switchTab(tab){
-  ['navDashboard','navJobs','navApps','navContacts'].forEach(function(id){document.getElementById(id).classList.remove('active');});
+  ['navDashboard','navJobs','navApps','navContacts','navDataRequests'].forEach(function(id){document.getElementById(id).classList.remove('active');});
   document.querySelectorAll('.tab-content').forEach(function(c){c.classList.remove('active');});
   if(tab==='dashboard'){
     document.getElementById('navDashboard').classList.add('active');
@@ -278,6 +287,10 @@ function switchTab(tab){
     document.getElementById('navApps').classList.add('active');
     document.getElementById('applicationsTab').classList.add('active');
     loadApplications();
+  } else if(tab==='dataRequests') {
+    document.getElementById('navDataRequests').classList.add('active');
+    document.getElementById('dataRequestsTab').classList.add('active');
+    loadDataDeletionRequests();
   } else {
     document.getElementById('navContacts').classList.add('active');
     document.getElementById('contactsTab').classList.add('active');
@@ -449,6 +462,71 @@ function markContactReplied(id){
   })
     .then(function(r){return r.json();})
     .then(function(res){if(res.success)loadContactMessages();else alert('Error: '+res.message);})
+    .catch(function(e){alert(e.message||e);});
+}
+
+function loadDataDeletionRequests(){
+  fetch('/api/get-data-deletion-requests', {headers:adminHeaders()})
+    .then(function(r){return r.json().then(function(data){return {response:r,data:data};});})
+    .then(function(result){
+      if(!result.response.ok)throw new Error(result.data.error||'Could not load deletion requests.');
+      var requests=result.data.requests||[];
+      var html='<table><tr><th>Requested</th><th>Account</th><th>Status</th><th>Reason / Action</th></tr>';
+      if(!requests.length){
+        html+='<tr class="empty-row"><td colspan="4">No open deletion requests.</td></tr>';
+      }else{
+        requests.forEach(function(request){
+          html+='<tr><td>'+escHtml(request.created_at||'—')+'</td>';
+          html+='<td>'+escHtml(request.user_email||'Account unavailable')+'</td>';
+          html+='<td>'+escHtml(request.status.replace(/_/g,' '))+'</td><td>';
+          if(request.admin_note)html+='<p>'+escHtml(request.admin_note)+'</p>';
+          if(request.status==='processing'){
+            html+='<span>Processing; retry becomes available after 15 minutes if it fails.</span>';
+            html+='<br><button class="btn-success deletion-fulfill" data-id="'+Number(request.id)+'">Retry deletion</button>';
+          }else{
+            if(request.status==='pending'){
+              html+='<button class="btn-primary deletion-review" data-id="'+Number(request.id)+'">Start review</button> ';
+            }
+            html+='<button class="btn-success deletion-fulfill" data-id="'+Number(request.id)+'">Approve &amp; delete</button> ';
+            html+='<button class="btn-primary deletion-decline" data-id="'+Number(request.id)+'">Decline</button>';
+          }
+          html+='</td></tr>';
+        });
+      }
+      var container=document.getElementById('dataDeletionRequestsTable');
+      container.innerHTML=html;
+      container.querySelectorAll('.deletion-review').forEach(function(button){
+        button.addEventListener('click',function(){processDataDeletionRequest(button.getAttribute('data-id'),'review');});
+      });
+      container.querySelectorAll('.deletion-fulfill').forEach(function(button){
+        button.addEventListener('click',function(){processDataDeletionRequest(button.getAttribute('data-id'),'fulfill');});
+      });
+      container.querySelectorAll('.deletion-decline').forEach(function(button){
+        button.addEventListener('click',function(){processDataDeletionRequest(button.getAttribute('data-id'),'decline');});
+      });
+    })
+    .catch(function(e){
+      document.getElementById('dataDeletionRequestsTable').innerHTML='<p style="color:#f87171;">Error: '+escHtml(e.message||e)+'</p>';
+    });
+}
+
+function processDataDeletionRequest(id,action){
+  var note='';
+  if(action==='fulfill'&&!confirm('Permanently delete this account and its linked applications, documents, and event history? This cannot be undone.'))return;
+  if(action==='decline'){
+    note=prompt('Enter the reason this deletion request cannot be fulfilled:')||'';
+    if(!note.trim())return;
+  }
+  fetch('/api/process-data-deletion-request',{
+    method:'POST',
+    headers:adminHeaders({'Content-Type':'application/json'}),
+    body:JSON.stringify({id:Number(id),action:action,note:note})
+  })
+    .then(function(r){return r.json().then(function(data){return {response:r,data:data};});})
+    .then(function(result){
+      if(!result.response.ok)throw new Error(result.data.message||'Could not process deletion request.');
+      loadDataDeletionRequests();
+    })
     .catch(function(e){alert(e.message||e);});
 }
 

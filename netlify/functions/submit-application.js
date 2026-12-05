@@ -3,7 +3,7 @@ const { verifyUploadTicket } = require('./lib/tokens');
 const { isValidSouthAfricanId } = require('./lib/saId');
 const { MAX_BYTES, extensionOf, matchesSignature } = require('./lib/uploads');
 
-const PRIVACY_NOTICE_VERSION = '2026-10-02';
+const PRIVACY_NOTICE_VERSION = '2026-12-04';
 
 exports.handler = async function (event) {
   if (event.httpMethod !== 'POST') {

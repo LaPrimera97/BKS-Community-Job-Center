@@ -29,10 +29,8 @@ async function recordHit(key) {
   try {
     const { error } = await supabase.from('rate_limits').insert({ key });
     if (error) throw error;
-    if (Math.random() < 0.02) {
-      const cutoff = new Date(Date.now() - 24 * ONE_HOUR).toISOString();
-      await supabase.from('rate_limits').delete().lt('created_at', cutoff);
-    }
+    const cutoff = new Date(Date.now() - 24 * ONE_HOUR).toISOString();
+    await supabase.from('rate_limits').delete().lt('created_at', cutoff);
   } catch (err) {
     console.error('rate limit record failed:', err.message || err);
   }

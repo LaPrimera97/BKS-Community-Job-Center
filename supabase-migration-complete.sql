@@ -98,6 +98,27 @@ alter table contact_messages add column if not exists organisation text not null
 alter table contact_messages add column if not exists enquiry text not null default '';
 alter table contact_messages enable row level security;
 
+create table if not exists data_deletion_requests (
+  id bigint generated always as identity primary key,
+  user_email text,
+  status text not null default 'pending',
+  admin_note text,
+  created_at timestamptz not null default now(),
+  reviewed_at timestamptz,
+  processing_started_at timestamptz,
+  constraint data_deletion_requests_status_check
+    check (status in ('pending', 'in_review', 'processing', 'fulfilled', 'declined', 'cancelled')),
+  constraint data_deletion_requests_identity_check
+    check ((status = 'fulfilled' and user_email is null) or
+           (status <> 'fulfilled' and user_email is not null))
+);
+create unique index if not exists data_deletion_requests_active_user_idx
+  on data_deletion_requests (lower(user_email))
+  where status in ('pending', 'in_review', 'processing');
+create index if not exists data_deletion_requests_status_created_idx
+  on data_deletion_requests (status, created_at);
+alter table data_deletion_requests enable row level security;
+
 create table if not exists rate_limits (
   id bigint generated always as identity primary key,
   key text not null,
@@ -119,6 +140,7 @@ create table if not exists upload_tickets (
   created_at timestamptz not null default now()
 );
 create index if not exists upload_tickets_created_idx on upload_tickets (created_at);
+create index if not exists upload_tickets_user_email_idx on upload_tickets (lower(user_email));
 alter table upload_tickets enable row level security;
 alter table upload_tickets add column if not exists folder_path text;
 alter table contact_messages add column if not exists replied_at timestamptz;
@@ -219,6 +241,20 @@ begin
     raise exception 'Application details are invalid' using errcode = 'P0001';
   end if;
 
+  if ticket.user_email is not null and (
+      not exists (
+        select 1 from users
+        where lower(email) = lower(ticket.user_email)
+      )
+      or exists (
+        select 1 from data_deletion_requests
+        where lower(user_email) = lower(ticket.user_email)
+          and status in ('pending', 'in_review', 'processing')
+      )
+  ) then
+    raise exception 'Account is unavailable for new applications' using errcode = 'P0001';
+  end if;
+
   select * into job_record
   from jobs
   where id = ticket.job_id
@@ -295,14 +331,104 @@ begin
 end;
 $$;
 
+create or replace function begin_data_deletion_request(p_request_id bigint)
+returns text
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  request_email text;
+begin
+  update data_deletion_requests
+  set status = 'processing', processing_started_at = now()
+  where id = p_request_id
+    and (status in ('pending', 'in_review')
+      or (status = 'processing' and processing_started_at < now() - interval '15 minutes'))
+  returning user_email into request_email;
+
+  if request_email is null then
+    raise exception 'Deletion request is unavailable for processing' using errcode = 'P0001';
+  end if;
+
+  return request_email;
+end;
+$$;
+
+create or replace function release_data_deletion_request(p_request_id bigint)
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  released integer;
+begin
+  update data_deletion_requests
+  set status = 'in_review', processing_started_at = null
+  where id = p_request_id and status = 'processing';
+  get diagnostics released = row_count;
+  return released = 1;
+end;
+$$;
+
+create or replace function complete_data_deletion_request(p_request_id bigint)
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  deletion_request data_deletion_requests%rowtype;
+begin
+  select * into deletion_request
+  from data_deletion_requests
+  where id = p_request_id
+  for update;
+
+  if not found or deletion_request.status <> 'processing'
+      or deletion_request.user_email is null then
+    raise exception 'Deletion request is not being processed' using errcode = 'P0001';
+  end if;
+
+  delete from applications
+  where lower(user_email) = lower(deletion_request.user_email);
+
+  delete from application_events
+  where lower(user_email) = lower(deletion_request.user_email);
+
+  delete from upload_tickets
+  where lower(user_email) = lower(deletion_request.user_email);
+
+  delete from users
+  where lower(email) = lower(deletion_request.user_email);
+
+  update data_deletion_requests
+  set user_email = null,
+      status = 'fulfilled',
+      admin_note = null,
+      reviewed_at = now(),
+      processing_started_at = null
+  where id = p_request_id;
+
+  return true;
+end;
+$$;
+
 revoke all on function check_rate_limit(text, integer, integer) from public;
 revoke all on function consume_upload_ticket(text) from public;
 revoke all on function submit_application(text, text, text, text, text, text, text) from public;
 revoke all on function change_application_status(bigint, text) from public;
+revoke all on function begin_data_deletion_request(bigint) from public;
+revoke all on function release_data_deletion_request(bigint) from public;
+revoke all on function complete_data_deletion_request(bigint) from public;
 grant execute on function check_rate_limit(text, integer, integer) to service_role;
 grant execute on function consume_upload_ticket(text) to service_role;
 grant execute on function submit_application(text, text, text, text, text, text, text) to service_role;
 grant execute on function change_application_status(bigint, text) to service_role;
+grant execute on function begin_data_deletion_request(bigint) to service_role;
+grant execute on function release_data_deletion_request(bigint) to service_role;
+grant execute on function complete_data_deletion_request(bigint) to service_role;
 
 insert into storage.buckets (id, name, public)
 values ('applications', 'applications', false)

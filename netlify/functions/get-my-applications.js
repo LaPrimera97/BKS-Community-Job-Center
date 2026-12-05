@@ -12,6 +12,14 @@ exports.handler = async function (event) {
   }
 
   try {
+    const { data: user, error: userError } = await supabase
+      .from('users')
+      .select('id')
+      .eq('email', email)
+      .maybeSingle();
+    if (userError) throw userError;
+    if (!user) return respond(401, { apps: [], events: [], message: 'This account is no longer available.' });
+
     const { data: apps, error: appsErr } = await supabase
       .from('applications')
       .select('submitted_at, name, job_id, status')

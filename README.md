@@ -41,7 +41,7 @@ Any time you edit a function or the server code, rebuild with `docker compose up
 
 ### Database setup
 
-Run `supabase-migration-complete.sql` in the Supabase SQL editor before deploying function changes. It creates or updates the application tables, indexes, constraints, storage bucket, upload-ticket table, and database functions used for atomic application writes and rate limiting. The migration is designed to be rerunnable.
+Run `supabase-migration-complete.sql` in the Supabase SQL editor before deploying function changes. It creates or updates the application tables, indexes, constraints, storage bucket, upload-ticket and data-deletion request tables, and database functions used for atomic application writes, rate limiting, and admin-approved account deletion. The migration is designed to be rerunnable.
 
 ## Demo path (5 minutes)
 
@@ -62,5 +62,6 @@ Run `supabase-migration-complete.sql` in the Supabase SQL editor before deployin
 ## Operational notes
 
 - The admin portal's Contact Enquiries tab tracks when a message has been answered; it does not send email.
-- A Netlify scheduled function runs retention cleanup hourly at 15 minutes past the hour (UTC). It removes applications and their documents after three years, replied contact enquiries after 12 months, expired upload tickets, and security records older than 24 hours.
+- Signed-in users can request deletion of account-linked information from My Applications. An administrator reviews the request; approval deletes the account, linked applications, uploaded files and event history. Declined requests include a reason. Applications submitted while signed out and contact messages are not linked to an account and must be requested separately.
+- A Netlify scheduled function runs retention cleanup hourly at 15 minutes past the hour (UTC). It removes applications and their documents after three years, replied contact enquiries after 12 months, resolved deletion-request records after three years, expired upload tickets, and security records older than 24 hours.
 - Before a live pilot, verify Supabase and Netlify backups, privacy-request handling, and retention behavior in a non-production environment.

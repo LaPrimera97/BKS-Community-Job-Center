@@ -17,12 +17,34 @@ exports.handler = async function (event) {
     const name = normalizedName(body.name);
     const jobId = (body.jobId || '').toString().trim();
     const idStr = (body.idNumber || '').toString().replace(/\D/g, '');
+    const userEmail = requireUser(event);
 
     if (!name || !jobId) {
       return respond(400, { success: false, message: 'Please fill in all required fields.' });
     }
     if (!isValidSouthAfricanId(idStr)) {
       return respond(400, { success: false, message: 'Please enter a valid 13-digit South African ID number.' });
+    }
+    if (userEmail) {
+      const { data: user, error: userError } = await supabase
+        .from('users')
+        .select('id')
+        .eq('email', userEmail)
+        .maybeSingle();
+      if (userError) throw userError;
+      if (!user) return respond(401, { success: false, message: 'Your account is no longer available. Please sign in again.' });
+
+      const { data: deletionRequest, error: deletionError } = await supabase
+        .from('data_deletion_requests')
+        .select('id')
+        .eq('user_email', userEmail)
+        .in('status', ['pending', 'in_review', 'processing'])
+        .limit(1)
+        .maybeSingle();
+      if (deletionError) throw deletionError;
+      if (deletionRequest) {
+        return respond(409, { success: false, message: 'Your account is pending deletion review and cannot submit new applications.' });
+      }
     }
     const { data: job, error: jobError } = await supabase
       .from('jobs')
@@ -80,7 +102,7 @@ exports.handler = async function (event) {
       folder_path: folder,
       id_number: idStr,
       job_id: jobId,
-      user_email: requireUser(event)
+      user_email: userEmail
     });
     if (ticketError) throw ticketError;
 
@@ -100,7 +122,7 @@ exports.handler = async function (event) {
       residencePath,
       idNumber: idStr,
       jobId,
-      userEmail: requireUser(event)
+      userEmail
     });
 
     return respond(200, {

@@ -503,6 +503,23 @@ var T = {
     emptyTitle:'No Applications Yet',
     emptySub:'You have not submitted any applications through BKS Community Job Center yet. Browse open positions to get started.',
     btnBrowse:'Browse Open Jobs',
+    deleteTitle:'Request account and linked-data deletion',
+    deleteNotice:'BKS reviews a deletion request before anything is deleted. While a request is pending, your account stays in place but cannot submit new applications. You can cancel it before processing begins.',
+    deleteScope:'This covers account details, applications and uploads submitted while signed in. Applications submitted while signed out and contact messages are not linked to this account; contact the Privacy Officer for those. Requests are reviewed within 30 days. Some records may be retained where legally required.',
+    deletePassword:'Confirm your current password',
+    deletePasswordPlaceholder:'Current password',
+    deleteButton:'Submit deletion request',
+    deleteConfirm:'Submit a request for BKS to review deletion of this account and its linked applications and documents?',
+    deletePending:'Awaiting review',
+    deleteInReview:'Under review',
+    deleteProcessing:'Deletion is being processed',
+    deleteDeclined:'Request declined',
+    deleteCancelled:'Request cancelled',
+    deleteDeclinedReason:'Reason:',
+    deleteError:'Could not submit the request. Please try again.',
+    deleteSubmitted:'Your deletion request was submitted for review.',
+    deleteCancel:'Cancel request',
+    deleteCancelConfirm:'Cancel this deletion request? Your account will be able to submit applications again.',
     errTitle:'Something Went Wrong',
     errSub:'We could not load your applications. Please try refreshing the page.',
     cfg:{
@@ -556,6 +573,23 @@ var T = {
     emptyTitle:'Ga go na Dikgopelo Ga Bjale',
     emptySub:'Ga senke wa romela dikgopelo tsa mmereko go BKS Senthara sa Mešomo. Nyaka mešomo ye e buletšwego gona bjale.',
     btnBrowse:'Nyaka Mešomo ye e Buletšwego',
+    deleteTitle:'Kgopela go phumolwa ga akaonto le tshedimošo ye e amanago nayo',
+    deleteNotice:'BKS e sekaseka kgopelo ya go phumolwa pele ga ge go phumolwa selo. Ge kgopelo e sa letetšwe, akaonto ya gago e dula e le gona eupša o ka se romele dikgopelo tše diswa. O ka phumola kgopelo pele ga ge go thoma go šongwa ka yona.',
+    deleteScope:'Se se akaretša tshedimošo ya akaonto, dikgopelo le difaele tšeo o di rometšego o tsene ka akaonto. Ikopanye le Mohlankedi wa Sephiri sa Tshedimošo bakeng sa dikgopelo tšeo o di rometšego o sa tsena ka akaonto le melaetša ya foromo ya kgokagano. Re lekola dikgopelo mo matšatšing a 30; tshedimošo yeo e swanetšego go bolokwa ka molao e ka bolokwa.',
+    deletePassword:'Tiišetša phasewete ya gago ya bjale',
+    deletePasswordPlaceholder:'Phasewete ya bjale',
+    deleteButton:'Romela kgopelo ya go phumolwa',
+    deleteConfirm:'O romele kgopelo ya gore BKS e sekaseke go phumolwa ga akaonto le dikgopelo tše di amanago nayo?',
+    deletePending:'E letetše tlhahlobo',
+    deleteInReview:'E a sekasekwa',
+    deleteProcessing:'Go a šongwa ka go phumolwa',
+    deleteDeclined:'Kgopelo e ganeditšwe',
+    deleteCancelled:'Kgopelo e phumotšwe',
+    deleteDeclinedReason:'Lebaka:',
+    deleteError:'Kgopelo ga se ya romelwa. Leka gape.',
+    deleteSubmitted:'Kgopelo ya gago ya go phumolwa e rometšwe gore e sekasekwe.',
+    deleteCancel:'Phumola kgopelo',
+    deleteCancelConfirm:'O phumole kgopelo ye? O tla kgona go romela dikgopelo tša mešomo gape.',
     errTitle:'Go Na le Se se Phošegilego',
     errSub:'Ga se ra kgona go laetša dikgopelo tša gago. Leka go mpshafatša letlakala.',
     cfg:{
@@ -752,6 +786,7 @@ function renderTracker(apps, events){
     html+='<div class="empty-state"><div class="empty-big-icon">'+svgIcon(ICONS.Empty)+'</div>';
     html+='<h3>'+escHtml(tl('emptyTitle'))+'</h3><p>'+escHtml(tl('emptySub'))+'</p>';
     html+='<a class="btn-green" href="/portal.html#jobs">'+escHtml(tl('btnBrowse'))+'</a></div>';
+    html+=renderDeletionPanel(window._deletionRequest);
     p.innerHTML=html; afterRender(); return;
   }
 
@@ -819,8 +854,42 @@ function renderTracker(apps, events){
     html+='</div>';
   });
 
+  html+=renderDeletionPanel(window._deletionRequest);
   p.innerHTML=html;
   afterRender();
+}
+
+function renderDeletionPanel(request){
+  var status=request&&request.status;
+  var active=status==='pending'||status==='in_review'||status==='processing';
+  var statusLabels={
+    pending:tl('deletePending'),
+    in_review:tl('deleteInReview'),
+    processing:tl('deleteProcessing'),
+    declined:tl('deleteDeclined'),
+    cancelled:tl('deleteCancelled')
+  };
+  var html='<section class="content-card" style="margin-top:24px;padding:22px;border:1px solid #d6cec3;border-radius:12px;">';
+  html+='<h3 style="margin:0 0 10px;">'+escHtml(tl('deleteTitle'))+'</h3>';
+  html+='<p>'+escHtml(tl('deleteNotice'))+'</p><p>'+escHtml(tl('deleteScope'))+'</p>';
+  if(request){
+    html+='<p><strong>'+escHtml(statusLabels[status]||status)+'</strong>';
+    if(request.created_at)html+=' \u00B7 '+escHtml(fmtDate(request.created_at));
+    html+='</p>';
+    if(request.admin_note)html+='<p>'+escHtml(tl('deleteDeclinedReason'))+' '+escHtml(request.admin_note)+'</p>';
+  }
+  if(!active||status==='pending'||status==='in_review'){
+    html+='<div class="form-group"><label for="deletionPassword">'+escHtml(tl('deletePassword'))+'</label>';
+    html+='<input type="password" id="deletionPassword" autocomplete="current-password" maxlength="72" style="max-width:420px;"></div>';
+    if(active){
+      html+='<button class="btn-primary" id="cancelDeletionRequest" data-id="'+Number(request.id)+'">'+escHtml(tl('deleteCancel'))+'</button>';
+    }else{
+      html+='<button class="btn-primary" id="submitDeletionRequest">'+escHtml(tl('deleteButton'))+'</button>';
+    }
+    html+='<p id="deletionRequestMessage" role="status" aria-live="polite"></p>';
+  }
+  html+='</section>';
+  return html;
 }
 
 function afterRender(){
@@ -830,33 +899,77 @@ function afterRender(){
     currentUser=null;
     renderSignIn();
   });
+  var requestButton=document.getElementById('submitDeletionRequest');
+  if(requestButton) requestButton.addEventListener('click',function(){
+    submitDeletionRequest('submit');
+  });
+  var cancelButton=document.getElementById('cancelDeletionRequest');
+  if(cancelButton) cancelButton.addEventListener('click',function(){
+    submitDeletionRequest('cancel',cancelButton.getAttribute('data-id'));
+  });
+}
+
+function submitDeletionRequest(action,requestId){
+  var password=document.getElementById('deletionPassword').value;
+  if(!password){
+    document.getElementById('deletionRequestMessage').textContent=tl('deletePassword');
+    return;
+  }
+  var confirmKey=action==='cancel'?'deleteCancelConfirm':'deleteConfirm';
+  if(!window.confirm(tl(confirmKey)))return;
+  var button=document.getElementById(action==='cancel'?'cancelDeletionRequest':'submitDeletionRequest');
+  button.disabled=true;
+  document.getElementById('deletionRequestMessage').textContent=tl('loadingText');
+  fetch('/api/request-data-deletion',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','Authorization':'Bearer '+(currentUser.token||'')},
+    body:JSON.stringify({action:action,id:requestId,password:password})
+  })
+    .then(function(r){return r.json().then(function(data){return {response:r,data:data};});})
+    .then(function(result){
+      if(!result.response.ok)throw new Error(result.data.message||tl('deleteError'));
+      loadData();
+    })
+    .catch(function(err){
+      var message=document.getElementById('deletionRequestMessage');
+      if(message)message.textContent=err.message||tl('deleteError');
+      if(button)button.disabled=false;
+    });
 }
 
 
 function loadData(){
   document.getElementById('mainPage').innerHTML=
     '<div class="loading-state"><div class="spinner"></div><p>'+escHtml(tl('loadingText'))+'</p></div>';
-  fetch('/api/get-my-applications', {
-    method: 'POST',
-    headers: {'Content-Type':'application/json','Authorization':'Bearer '+(currentUser.token||'')},
-    body: '{}'
-  })
-    .then(function(r){
-      if(r.status===401){
-        sessionStorage.removeItem('bksUser');
-        currentUser=null;
-        renderSignIn();
-        throw new Error('Your session has expired. Please sign in again.');
-      }
-      return r.json();
+  var headers={'Content-Type':'application/json','Authorization':'Bearer '+(currentUser.token||'')};
+  Promise.all([
+    fetch('/api/get-my-applications', {method:'POST',headers:headers,body:'{}'}).then(parseUserResponse),
+    fetch('/api/get-my-data-deletion-request', {headers:headers}).then(parseUserResponse)
+  ])
+    .then(function(results){
+      window._deletionRequest=results[1].request||null;
+      renderTracker(results[0].apps||[],results[0].events||[]);
     })
-    .then(function(r){ renderTracker(r.apps||[],r.events||[]); })
     .catch(function(e){
+      if(!currentUser)return;
       document.getElementById('mainPage').innerHTML=
         '<div class="empty-state"><div class="empty-big-icon">'+svgIcon(ICONS.Alert)+'</div>'+
         '<h3>'+escHtml(tl('errTitle'))+'</h3><p>'+escHtml(tl('errSub'))+'</p>'+
         '<p style="font-size:11px;color:#6b645e;margin-top:6px;">'+(e.message||e)+'</p></div>';
     });
+}
+
+function parseUserResponse(response){
+  return response.json().then(function(data){
+    if(response.status===401){
+      sessionStorage.removeItem('bksUser');
+      currentUser=null;
+      renderSignIn();
+      throw new Error('Please sign in again.');
+    }
+    if(!response.ok)throw new Error(data.message||data.error||'Request failed.');
+    return data;
+  });
 }
 
 

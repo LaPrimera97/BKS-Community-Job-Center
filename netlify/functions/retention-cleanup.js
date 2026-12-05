@@ -18,6 +18,7 @@ exports.handler = async function (event) {
 
   const applicationCutoff = yearsAgo(3);
   const contactCutoff = yearsAgo(1);
+  const requestCutoff = yearsAgo(3);
   const uploadCutoff = new Date(Date.now() - UPLOAD_EXPIRY_HOURS * 60 * 60 * 1000).toISOString();
   const securityCutoff = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
 
@@ -33,6 +34,13 @@ exports.handler = async function (event) {
     .delete()
     .lt('replied_at', contactCutoff);
   if (contactError) throw contactError;
+
+  const { error: requestError } = await supabase
+    .from('data_deletion_requests')
+    .delete()
+    .in('status', ['fulfilled', 'declined', 'cancelled'])
+    .lt('reviewed_at', requestCutoff);
+  if (requestError) throw requestError;
 
   const deletedTickets = await deleteExpiredUploadTickets(uploadCutoff);
   const { error: rateLimitError } = await supabase

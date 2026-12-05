@@ -32,8 +32,6 @@
 <meta name="twitter:description" content="Digital recruitment and SLP compliance platform built to connect mine host communities across South Africa with fair, verifiable employment opportunities."/>
 <meta name="twitter:image" content="https://bkscommunityjobcenter.com/og-image.png"/>
 
-<link rel="preconnect" href="https://script.google.com"/>
-<link rel="preconnect" href="https://formspree.io"/>
 
 <script type="application/ld+json">
 {
@@ -587,7 +585,7 @@ footer{
       </div>
     </div>
     <div class="reveal d2">
-      <form class="form" id="contactForm" action="https://formspree.io/f/xgobglzp" method="POST">
+      <form class="form" id="contactForm" method="POST">
         <div class="form-row">
           <div class="fg">
             <label class="flabel" for="name">Full Name</label>
@@ -610,6 +608,7 @@ footer{
           <label class="flabel" for="message">Message</label>
           <textarea class="ftextarea" id="message" name="message" placeholder="Tell us about your needs..." required></textarea>
         </div>
+        <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;">
         <button class="fsub" type="submit">Send Message</button>
         <div class="fsuccess" id="formSuccess">✓ Message received — we will be in touch within one business day.</div>
       </form>
@@ -764,9 +763,11 @@ form.addEventListener('submit',async e=>{
   const btn=form.querySelector('.fsub');
   btn.textContent='Sending...';btn.disabled=true;
   try{
-    const r=await fetch(form.action,{method:'POST',body:new FormData(form),headers:{Accept:'application/json'}});
-    if(r.ok){form.reset();succ.style.display='block';btn.style.display='none';}
-    else{btn.textContent='Failed — please try again.';btn.disabled=false;}
+    const fd=new FormData(form);
+    const r=await fetch('/api/submit-contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:fd.get('name'),organisation:fd.get('organisation'),email:fd.get('email'),enquiry:fd.get('enquiry'),message:fd.get('message'),website:fd.get('website')})});
+    const d=await r.json().catch(()=>({}));
+    if(r.ok&&d.success){form.reset();succ.style.display='block';btn.style.display='none';}
+    else{btn.textContent=(r.status<500&&d.message)?d.message:'Failed — please try again.';btn.disabled=false;}
   }catch{btn.textContent='Failed — please try again.';btn.disabled=false;}
 });
 </script>

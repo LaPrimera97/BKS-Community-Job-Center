@@ -377,7 +377,6 @@ function loadApplications(){
         html += '<td><select onchange="updateAppStatus(\''+aid+'\',this.value)">';
         ['Pending','Reviewed','Shortlisted','Rejected'].forEach(function(s){html+='<option value="'+s+'"'+(app.status===s?' selected':'')+'>'+s+'</option>';});
         html += '</select>';
-        if(app.email) html += '<div class="notify-note">&#9993; Will notify '+escHtml(app.email)+'</div>';
         html += '</td></tr>';
       }); }
       html += '</table>';

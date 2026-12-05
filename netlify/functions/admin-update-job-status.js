@@ -1,5 +1,6 @@
 const { supabase } = require('./lib/supabaseClient');
 const { requireAdmin } = require('./lib/adminAuth');
+const { JOB_STATUSES, isAllowedStatus } = require('./lib/statuses');
 
 exports.handler = async function (event) {
   if (event.httpMethod !== 'POST') {
@@ -15,6 +16,9 @@ exports.handler = async function (event) {
 
     if (!jobId || !status) {
       return respond(400, { success: false, message: 'Job ID and status are required.' });
+    }
+    if (!isAllowedStatus(status, JOB_STATUSES)) {
+      return respond(400, { success: false, message: 'Job status must be Open or Closed.' });
     }
 
     const { error } = await supabase.from('jobs').update({ status }).eq('id', jobId);

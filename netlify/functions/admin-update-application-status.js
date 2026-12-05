@@ -1,5 +1,6 @@
 const { supabase } = require('./lib/supabaseClient');
 const { requireAdmin } = require('./lib/adminAuth');
+const { APPLICATION_STATUSES, isAllowedStatus } = require('./lib/statuses');
 
 exports.handler = async function (event) {
   if (event.httpMethod !== 'POST') {
@@ -15,6 +16,9 @@ exports.handler = async function (event) {
 
     if (!applicationId || !status) {
       return respond(400, { success: false, message: 'Application ID and status are required.' });
+    }
+    if (!isAllowedStatus(status, APPLICATION_STATUSES)) {
+      return respond(400, { success: false, message: 'Invalid application status.' });
     }
 
     const { data: app, error: updateErr } = await supabase

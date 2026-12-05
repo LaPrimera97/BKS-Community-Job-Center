@@ -44,6 +44,21 @@ exports.handler = async function (event) {
     if (formData.consent !== true) {
       return fail(400, 'Please accept the consent to submit your application.');
     }
+    if (typeof ticket.nonce !== 'string' || ticket.nonce.length < 32) {
+      return fail(400, 'Your upload session has expired. Please try submitting again.');
+    }
+    const { data: ticketRow, error: ticketError } = await supabase
+      .from('upload_tickets')
+      .select('nonce,cv_path,id_path,residence_path,consumed_at')
+      .eq('nonce', ticket.nonce)
+      .maybeSingle();
+    if (ticketError) throw ticketError;
+    if (!ticketRow || ticketRow.consumed_at ||
+        ticketRow.cv_path !== ticket.cvPath ||
+        ticketRow.id_path !== ticket.idPath ||
+        ticketRow.residence_path !== ticket.residencePath) {
+      return fail(400, 'Your upload session has expired. Please try submitting again.');
+    }
     if (!['Male', 'Female'].includes(formData.gender)) {
       return fail(400, 'Please select your gender.');
     }
@@ -66,6 +81,15 @@ exports.handler = async function (event) {
     const jobIdStr = formData.jobId.toString().trim();
     if (idStr !== ticket.idNumber || jobIdStr !== ticket.jobId) {
       return fail(400, 'Your details do not match the uploaded documents. Please try submitting again.');
+    }
+    const { data: job, error: jobError } = await supabase
+      .from('jobs')
+      .select('id,status')
+      .eq('id', jobIdStr)
+      .maybeSingle();
+    if (jobError) throw jobError;
+    if (!job || job.status !== 'Open') {
+      return fail(400, 'This position is no longer open.');
     }
 
     for (const path of uploadedPaths) {
@@ -91,6 +115,14 @@ exports.handler = async function (event) {
 
     if (existingApp) {
       return fail(409, 'You have already submitted an application for this position. Please check your application status.');
+    }
+
+    const { data: consumed, error: consumeError } = await supabase.rpc('consume_upload_ticket', {
+      p_nonce: ticket.nonce
+    });
+    if (consumeError) throw consumeError;
+    if (consumed !== true) {
+      return fail(409, 'This application has already been submitted. Please check your application status.');
     }
 
     const email = (formData.email || '').toString().toLowerCase().trim();

@@ -3,7 +3,7 @@ const { supabase } = require('./lib/supabaseClient');
 const { requireUser, issueUploadTicket } = require('./lib/tokens');
 const { isValidSouthAfricanId } = require('./lib/saId');
 const { checkDeclaredFile } = require('./lib/uploads');
-const { clientIp, isLimited, recordHit, ONE_HOUR } = require('./lib/rateLimit');
+const { clientIp, checkAndRecordHit, ONE_HOUR } = require('./lib/rateLimit');
 
 exports.handler = async function (event) {
   if (event.httpMethod !== 'POST') {
@@ -22,6 +22,15 @@ exports.handler = async function (event) {
     if (!isValidSouthAfricanId(idStr)) {
       return respond(400, { success: false, message: 'Please enter a valid 13-digit South African ID number.' });
     }
+    const { data: job, error: jobError } = await supabase
+      .from('jobs')
+      .select('id,status')
+      .eq('id', jobId)
+      .maybeSingle();
+    if (jobError) throw jobError;
+    if (!job || job.status !== 'Open') {
+      return respond(400, { success: false, message: 'This position is no longer open.' });
+    }
 
     const cv = checkDeclaredFile('cv', body.cv);
     if (!cv.ok) return respond(400, { success: false, message: cv.message });
@@ -32,11 +41,9 @@ exports.handler = async function (event) {
 
     const ipKey = 'upload-ip:' + clientIp(event);
     const idKey = 'upload-id:' + idStr;
-    if ((await isLimited(ipKey, 40, ONE_HOUR)) || (await isLimited(idKey, 6, ONE_HOUR))) {
+    if ((await checkAndRecordHit(ipKey, 40, ONE_HOUR)) || (await checkAndRecordHit(idKey, 6, ONE_HOUR))) {
       return respond(429, { success: false, message: 'Too many attempts. Please try again later.' });
     }
-    await recordHit(ipKey);
-    await recordHit(idKey);
 
     const { data: existingApp } = await supabase
       .from('applications')
@@ -62,6 +69,17 @@ exports.handler = async function (event) {
     const cvPath = `${folder}/CV_${cv.base}.${cv.ext}`;
     const idPath = `${folder}/ID_${idDoc.base}.${idDoc.ext}`;
     const residencePath = `${folder}/RES_${residence.base}.${residence.ext}`;
+    const nonce = crypto.randomBytes(32).toString('base64');
+    const { error: ticketError } = await supabase.from('upload_tickets').insert({
+      nonce,
+      cv_path: cvPath,
+      id_path: idPath,
+      residence_path: residencePath,
+      id_number: idStr,
+      job_id: jobId,
+      user_email: requireUser(event)
+    });
+    if (ticketError) throw ticketError;
 
     const bucket = supabase.storage.from('applications');
     const cvSigned = await bucket.createSignedUploadUrl(cvPath);
@@ -72,6 +90,7 @@ exports.handler = async function (event) {
     if (residenceSigned.error) throw residenceSigned.error;
 
     const ticket = issueUploadTicket({
+      nonce,
       folder,
       cvPath,
       idPath,

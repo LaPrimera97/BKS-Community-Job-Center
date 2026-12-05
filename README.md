@@ -39,6 +39,10 @@ Requires Docker.
 
 Any time you edit a function or the server code, rebuild with `docker compose up --build` (not `restart` — the container doesn't live-mount the source).
 
+### Database setup
+
+Run `supabase-migration-complete.sql` once in the Supabase SQL editor. This migration is safe to rerun; it creates the application tables, indexes, constraints, storage bucket, upload-ticket table, and atomic rate-limit functions.
+
 ## Demo path (5 minutes)
 
 1. Open `/portal.html` → browse open jobs on the homepage

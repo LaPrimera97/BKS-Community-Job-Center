@@ -1,5 +1,5 @@
 const { supabase } = require('./lib/supabaseClient');
-const { clientIp, isLimited, recordHit, ONE_HOUR } = require('./lib/rateLimit');
+const { clientIp, checkAndRecordHit, ONE_HOUR } = require('./lib/rateLimit');
 
 const EMAIL_PATTERN = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/;
 const SENT = 'Your message has been sent. We will get back to you soon.';
@@ -39,10 +39,9 @@ exports.handler = async function (event) {
     }
 
     const ipKey = 'contact-ip:' + clientIp(event);
-    if (await isLimited(ipKey, 5, ONE_HOUR)) {
+    if (await checkAndRecordHit(ipKey, 5, ONE_HOUR)) {
       return respond(429, { success: false, message: 'Too many messages. Please try again later.' });
     }
-    await recordHit(ipKey);
 
     const { error } = await supabase.from('contact_messages').insert({
       name,

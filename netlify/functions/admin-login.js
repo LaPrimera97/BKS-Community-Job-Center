@@ -1,6 +1,6 @@
 const { checkAdminPassword } = require('./lib/auth');
 const { issueAdminToken } = require('./lib/tokens');
-const { clientIp, isLimited, recordHit, clearHits, FIFTEEN_MINUTES } = require('./lib/rateLimit');
+const { clientIp, checkAndRecordHit, clearHits, FIFTEEN_MINUTES } = require('./lib/rateLimit');
 
 exports.handler = async function (event) {
   if (event.httpMethod !== 'POST') {
@@ -17,13 +17,11 @@ exports.handler = async function (event) {
     const ipKey = 'admin-ip:' + clientIp(event);
     const globalKey = 'admin-global';
 
-    if ((await isLimited(ipKey, 5, FIFTEEN_MINUTES)) || (await isLimited(globalKey, 20, FIFTEEN_MINUTES))) {
+    if ((await checkAndRecordHit(ipKey, 5, FIFTEEN_MINUTES)) || (await checkAndRecordHit(globalKey, 20, FIFTEEN_MINUTES))) {
       return respond(429, { success: false, message: 'Too many attempts. Please wait 15 minutes and try again.' });
     }
 
     if (!checkAdminPassword(password)) {
-      await recordHit(ipKey);
-      await recordHit(globalKey);
       return respond(401, { success: false, message: 'Invalid password. Please try again.' });
     }
 

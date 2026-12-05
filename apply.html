@@ -267,10 +267,11 @@ main{flex:1;width:100%;max-width:760px;margin:0 auto;padding:48px 28px 80px;}
     }
 
     function putFile(url, file){
-      var form = new FormData();
-      form.append('cacheControl', '3600');
-      form.append('', file);
-      return fetch(url, {method: 'PUT', body: form}).then(function(res){
+      return fetch(url, {
+        method: 'PUT',
+        headers: {'Content-Type': file.type || 'application/octet-stream'},
+        body: file
+      }).then(function(res){
         if(!res.ok) throw new Error('File upload failed. Please check your connection and try again.');
       });
     }

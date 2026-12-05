@@ -64,7 +64,8 @@ function requireUser(event) {
 }
 
 function issueUploadTicket(claims) {
-  return issueToken('upload', claims);
+  const nonce = base64url(crypto.randomBytes(32));
+  return issueToken('upload', Object.assign({ nonce }, claims));
 }
 
 function verifyUploadTicket(ticket) {
@@ -85,6 +86,7 @@ function requireAdmin(event) {
 }
 
 module.exports = {
+  verifyToken,
   issueUserToken,
   requireUser,
   issueUploadTicket,

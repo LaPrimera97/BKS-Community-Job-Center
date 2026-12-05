@@ -1,7 +1,7 @@
 const { supabase } = require('./lib/supabaseClient');
 const { verifyPassword, burnPassword, hashPassword } = require('./lib/password');
 const { issueUserToken } = require('./lib/tokens');
-const { clientIp, isLimited, recordHit, clearHits, FIFTEEN_MINUTES } = require('./lib/rateLimit');
+const { clientIp, checkAndRecordHit, clearHits, FIFTEEN_MINUTES } = require('./lib/rateLimit');
 
 const GENERIC_FAILURE = 'Incorrect email or password. Please try again.';
 
@@ -21,7 +21,7 @@ exports.handler = async function (event) {
     const emailKey = 'signin:' + eLow;
     const ipKey = 'signin-ip:' + clientIp(event);
 
-    if ((await isLimited(emailKey, 5, FIFTEEN_MINUTES)) || (await isLimited(ipKey, 30, FIFTEEN_MINUTES))) {
+    if ((await checkAndRecordHit(emailKey, 5, FIFTEEN_MINUTES)) || (await checkAndRecordHit(ipKey, 30, FIFTEEN_MINUTES))) {
       return respond(429, { success: false, message: 'Too many sign-in attempts. Please wait 15 minutes and try again.' });
     }
 
@@ -35,16 +35,12 @@ exports.handler = async function (event) {
 
     if (!user) {
       await burnPassword(password);
-      await recordHit(emailKey);
-      await recordHit(ipKey);
       return respond(401, { success: false, message: GENERIC_FAILURE });
     }
 
     const { valid, needsUpgrade } = await verifyPassword(password, user.password_hash);
 
     if (!valid) {
-      await recordHit(emailKey);
-      await recordHit(ipKey);
       return respond(401, { success: false, message: GENERIC_FAILURE });
     }
 

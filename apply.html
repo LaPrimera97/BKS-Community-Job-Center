@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=3">
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png?v=3">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/fonts/fonts.css">
 <title>Apply — BKS Community Job Center</title>
 <style>
 :root{
@@ -267,10 +267,11 @@ main{flex:1;width:100%;max-width:760px;margin:0 auto;padding:48px 28px 80px;}
     }
 
     function putFile(url, file){
-      var form = new FormData();
-      form.append('cacheControl', '3600');
-      form.append('', file);
-      return fetch(url, {method: 'PUT', body: form}).then(function(res){
+      return fetch(url, {
+        method: 'PUT',
+        headers: {'Content-Type': file.type || 'application/octet-stream'},
+        body: file
+      }).then(function(res){
         if(!res.ok) throw new Error('File upload failed. Please check your connection and try again.');
       });
     }

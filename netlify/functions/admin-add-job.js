@@ -1,5 +1,6 @@
 const { supabase } = require('./lib/supabaseClient');
 const { requireAdmin } = require('./lib/adminAuth');
+const { JOB_STATUSES, isAllowedStatus } = require('./lib/statuses');
 
 exports.handler = async function (event) {
   if (event.httpMethod !== 'POST') {
@@ -18,6 +19,16 @@ exports.handler = async function (event) {
     }
 
     const id = (jobData.id || '').toString().trim() || 'JOB' + Date.now();
+    const status = jobData.status || 'Open';
+    if (!isAllowedStatus(status, JOB_STATUSES)) {
+      return respond(400, { success: false, message: 'Job status must be Open or Closed.' });
+    }
+    if (!jobData.description || !jobData.closing) {
+      return respond(400, { success: false, message: 'Job description and closing date are required.' });
+    }
+    if (id.length > 60) {
+      return respond(400, { success: false, message: 'Job ID is too long.' });
+    }
 
     const { error } = await supabase.from('jobs').insert({
       id,
@@ -25,7 +36,7 @@ exports.handler = async function (event) {
       description: jobData.description || '',
       requirements: jobData.requirements || '',
       closing: jobData.closing || '',
-      status: jobData.status || 'Open'
+      status
     });
 
     if (error) {

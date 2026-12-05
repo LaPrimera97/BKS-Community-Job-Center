@@ -29,10 +29,8 @@ async function recordHit(key) {
   try {
     const { error } = await supabase.from('rate_limits').insert({ key });
     if (error) throw error;
-    if (Math.random() < 0.02) {
-      const cutoff = new Date(Date.now() - 24 * ONE_HOUR).toISOString();
-      await supabase.from('rate_limits').delete().lt('created_at', cutoff);
-    }
+    const cutoff = new Date(Date.now() - 24 * ONE_HOUR).toISOString();
+    await supabase.from('rate_limits').delete().lt('created_at', cutoff);
   } catch (err) {
     console.error('rate limit record failed:', err.message || err);
   }
@@ -46,4 +44,28 @@ async function clearHits(key) {
   }
 }
 
-module.exports = { clientIp, isLimited, recordHit, clearHits, FIFTEEN_MINUTES, ONE_HOUR };
+async function checkAndRecordHit(key, max, windowMs) {
+  try {
+    const windowSeconds = Math.ceil(windowMs / 1000);
+    const { data, error } = await supabase.rpc('check_rate_limit', {
+      p_key: key,
+      p_max: max,
+      p_window_seconds: windowSeconds
+    });
+    if (error) throw error;
+    return data === true;
+  } catch (err) {
+    console.error('atomic rate limit check failed:', err.message || err);
+    return true;
+  }
+}
+
+module.exports = {
+  clientIp,
+  isLimited,
+  recordHit,
+  clearHits,
+  checkAndRecordHit,
+  FIFTEEN_MINUTES,
+  ONE_HOUR
+};

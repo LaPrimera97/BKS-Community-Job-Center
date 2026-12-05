@@ -1,7 +1,7 @@
 const { supabase } = require('./lib/supabaseClient');
 const { hashPassword, MAX_PASSWORD_LENGTH } = require('./lib/password');
 const { isValidSouthAfricanId } = require('./lib/saId');
-const { clientIp, isLimited, recordHit, ONE_HOUR } = require('./lib/rateLimit');
+const { clientIp, checkAndRecordHit, ONE_HOUR } = require('./lib/rateLimit');
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -34,10 +34,9 @@ exports.handler = async function (event) {
     }
 
     const ipKey = 'signup-ip:' + clientIp(event);
-    if (await isLimited(ipKey, 10, ONE_HOUR)) {
+    if (await checkAndRecordHit(ipKey, 10, ONE_HOUR)) {
       return respond(429, { success: false, message: 'Too many sign-up attempts. Please try again later.' });
     }
-    await recordHit(ipKey);
 
     const { data: existing } = await supabase
       .from('users')

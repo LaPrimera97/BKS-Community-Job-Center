@@ -15,9 +15,8 @@ exports.handler = async function (event) {
     }
 
     const ipKey = 'admin-ip:' + clientIp(event);
-    const globalKey = 'admin-global';
 
-    if ((await checkAndRecordHit(ipKey, 5, FIFTEEN_MINUTES)) || (await checkAndRecordHit(globalKey, 20, FIFTEEN_MINUTES))) {
+    if (await checkAndRecordHit(ipKey, 5, FIFTEEN_MINUTES)) {
       return respond(429, { success: false, message: 'Too many attempts. Please wait 15 minutes and try again.' });
     }
 

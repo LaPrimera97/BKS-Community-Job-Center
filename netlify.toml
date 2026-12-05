@@ -2,6 +2,9 @@
   functions = "netlify/functions"
   publish = "."
 
+[functions."retention-cleanup"]
+  schedule = "15 * * * *"
+
 [[redirects]]
   from = "https://bkscommunityjobcenter.netlify.app/*"
   to = "https://bkscommunityjobcenter.com/:splat"

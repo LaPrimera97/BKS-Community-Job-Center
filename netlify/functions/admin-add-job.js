@@ -1,6 +1,7 @@
 const { supabase } = require('./lib/supabaseClient');
 const { requireAdmin } = require('./lib/adminAuth');
 const { JOB_STATUSES, isAllowedStatus } = require('./lib/statuses');
+const { isValidDateOnly, isJobCurrentlyOpen } = require('./lib/jobDates');
 
 exports.handler = async function (event) {
   if (event.httpMethod !== 'POST') {
@@ -25,6 +26,12 @@ exports.handler = async function (event) {
     }
     if (!jobData.description || !jobData.closing) {
       return respond(400, { success: false, message: 'Job description and closing date are required.' });
+    }
+    if (!isValidDateOnly(jobData.closing)) {
+      return respond(400, { success: false, message: 'Closing date must be a valid calendar date.' });
+    }
+    if (status === 'Open' && !isJobCurrentlyOpen({ status, closing: jobData.closing })) {
+      return respond(400, { success: false, message: 'An open job must have a closing date today or later.' });
     }
     if (id.length > 60) {
       return respond(400, { success: false, message: 'Job ID is too long.' });

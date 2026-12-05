@@ -1,4 +1,5 @@
 const { supabase } = require('./lib/supabaseClient');
+const { isJobCurrentlyOpen } = require('./lib/jobDates');
 
 exports.handler = async function (event) {
   if (event.httpMethod !== 'GET') {
@@ -17,7 +18,7 @@ exports.handler = async function (event) {
     return {
       statusCode: 200,
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data || [])
+      body: JSON.stringify((data || []).filter(job => isJobCurrentlyOpen(job)))
     };
   } catch (err) {
     console.error('get-jobs error:', err);

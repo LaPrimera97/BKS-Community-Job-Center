@@ -10,8 +10,8 @@ Live site: https://bkscommunityjobcenter.com
 
 | # | Concept | Where it lives |
 |---|---------|-----------------|
-| 1 | API endpoints | `netlify/functions/*.js` — 13 endpoints with real status codes (400/401/409/500) and input validation |
-| 2 | Database | Supabase (PostgreSQL) — 5 tables: `users`, `jobs`, `applications`, `application_events`, `contact_messages` |
+| 1 | API endpoints | `netlify/functions/*.js` — Netlify Functions with real status codes (400/401/409/500) and input validation |
+| 2 | Database | Supabase (PostgreSQL) — business tables for users, jobs, applications, application events and contact messages, plus rate-limit and upload-ticket support tables |
 | 3 | Authentication | `netlify/functions/sign-in.js`, `sign-up.js`, `admin-login.js` + `lib/adminAuth.js` (HMAC-signed admin tokens); admin routes require a valid Bearer token |
 | 4 | Containerized stack *(swap)* | `Dockerfile` + `docker-compose.yml` + `server.js` — the whole app starts with `docker compose up` |
 | 5 | Deployment *(swap)* | Live on Netlify at bkscommunityjobcenter.com with a custom domain and auto-deploy from `main` |
@@ -28,7 +28,7 @@ Requires Docker.
 ```bash
    cp .env.example .env
 ```
-   Set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_PASSWORD`, and `TOKEN_SECRET` (a random string of at least 32 characters) in `.env`. Run `supabase-migration.sql` once in the Supabase SQL editor.
+   Set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_PASSWORD`, and `TOKEN_SECRET` (a random string of at least 32 characters) in `.env`.
 
 2. Start the app:
 ```bash
@@ -41,7 +41,7 @@ Any time you edit a function or the server code, rebuild with `docker compose up
 
 ### Database setup
 
-Run `supabase-migration-complete.sql` once in the Supabase SQL editor. This migration is safe to rerun; it creates the application tables, indexes, constraints, storage bucket, upload-ticket table, and atomic rate-limit functions.
+Run `supabase-migration-complete.sql` in the Supabase SQL editor before deploying function changes. It creates or updates the application tables, indexes, constraints, storage bucket, upload-ticket table, and database functions used for atomic application writes and rate limiting. The migration is designed to be rerunnable.
 
 ## Demo path (5 minutes)
 
@@ -59,8 +59,8 @@ Run `supabase-migration-complete.sql` once in the Supabase SQL editor. This migr
 - `server.js` — Docker/local-dev adapter that mounts the same function handlers under Express, unmodified
 - `netlify.toml` — production routing config (`/api/*` → Netlify Functions)
 
-## Future ideas
+## Operational notes
 
-- A real pilot: run this alongside an existing paper-draw process for one job allocation, low-stakes, to generate real evidence
-- Rate limiting on public-facing endpoints (sign-up, submit-application)
-- Automated test suite for the scary cases (duplicate applications, invalid ID numbers, oversized uploads)
+- The admin portal's Contact Enquiries tab tracks when a message has been answered; it does not send email.
+- A Netlify scheduled function runs retention cleanup hourly at 15 minutes past the hour (UTC). It removes applications and their documents after three years, replied contact enquiries after 12 months, expired upload tickets, and security records older than 24 hours.
+- Before a live pilot, verify Supabase and Netlify backups, privacy-request handling, and retention behavior in a non-production environment.

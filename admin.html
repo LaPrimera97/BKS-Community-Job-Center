@@ -50,6 +50,8 @@ body{font-family:"Segoe UI",Arial,sans-serif;background:#0f1f17;}
 .stat-card .value{color:#f1f5f9;font-size:30px;font-weight:700;}
 .stat-card .trend{color:#1D9E75;font-size:12px;margin-top:6px;}
 .content-card{background:#1a2e20;border-radius:12px;border:1px solid #2d4a35;padding:24px;margin-bottom:20px;}
+.pagination-controls{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin:12px 0 24px;color:#a7c4b0;font-size:13px;}
+.pagination-controls button:disabled{opacity:.45;cursor:not-allowed;}
 .card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
 .card-header h3{color:#f1f5f9;font-size:17px;font-weight:600;}
 
@@ -138,6 +140,9 @@ tr:hover td{background:rgba(29,158,117,0.05);}
     <div class="nav-item" id="navApps">
       <svg fill="currentColor" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>Applications
     </div>
+    <div class="nav-item" id="navContacts">
+      <svg fill="currentColor" viewBox="0 0 24 24"><path d="M4 4h16v12H7l-3 3V4zm3 4v2h10V8H7zm0 4v2h7v-2H7z"/></svg>Contact Enquiries
+    </div>
     <button class="logout-btn" id="logoutBtn">
       <svg fill="currentColor" viewBox="0 0 24 24" style="width:15px;height:15px;"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>Logout
     </button>
@@ -164,8 +169,14 @@ tr:hover td{background:rgba(29,158,117,0.05);}
     </div>
 
     <div id="applicationsTab" class="tab-content">
-      <div class="top-bar"><h2>Applications</h2><div class="date">Status changes automatically email the applicant</div></div>
+      <div class="top-bar"><h2>Applications</h2><div class="date">Review applications and update their status</div></div>
       <div class="content-card"><div id="applicationsTable"></div></div>
+      <div id="applicationsPagination" class="pagination-controls"></div>
+    </div>
+
+    <div id="contactsTab" class="tab-content">
+      <div class="top-bar"><h2>Contact Enquiries</h2><div class="date">Mark an enquiry replied after responding outside the portal</div></div>
+      <div class="content-card"><div id="contactsTable"></div></div>
     </div>
   </div>
 </div>
@@ -189,7 +200,7 @@ tr:hover td{background:rgba(29,158,117,0.05);}
 </div>
 
 <script>
-var jobsData = [], appsData = [];
+var jobsData = [], appsData = [], applicationsPage = 1;
 
 
 document.getElementById('loginBtn').addEventListener('click', login);
@@ -249,10 +260,11 @@ document.getElementById('logoutBtn').addEventListener('click', function(){
 document.getElementById('navDashboard').addEventListener('click', function(){switchTab('dashboard');});
 document.getElementById('navJobs').addEventListener('click', function(){switchTab('jobs');});
 document.getElementById('navApps').addEventListener('click', function(){switchTab('applications');});
+document.getElementById('navContacts').addEventListener('click', function(){switchTab('contacts');});
 document.getElementById('viewAllBtn').addEventListener('click', function(){switchTab('applications');});
 
 function switchTab(tab){
-  ['navDashboard','navJobs','navApps'].forEach(function(id){document.getElementById(id).classList.remove('active');});
+  ['navDashboard','navJobs','navApps','navContacts'].forEach(function(id){document.getElementById(id).classList.remove('active');});
   document.querySelectorAll('.tab-content').forEach(function(c){c.classList.remove('active');});
   if(tab==='dashboard'){
     document.getElementById('navDashboard').classList.add('active');
@@ -262,10 +274,14 @@ function switchTab(tab){
     document.getElementById('navJobs').classList.add('active');
     document.getElementById('jobsTab').classList.add('active');
     loadJobsAdmin();
-  } else {
+  } else if(tab==='applications') {
     document.getElementById('navApps').classList.add('active');
     document.getElementById('applicationsTab').classList.add('active');
     loadApplications();
+  } else {
+    document.getElementById('navContacts').classList.add('active');
+    document.getElementById('contactsTab').classList.add('active');
+    loadContactMessages();
   }
 }
 
@@ -277,17 +293,13 @@ function loadDashboard(){
     .then(function(r){ return r.json(); })
     .then(function(data){
       jobsData = data.jobs||[]; appsData = data.apps||[];
-      var openJobs     = jobsData.filter(function(j){return j.status.toLowerCase()==='open';}).length;
-      var pending      = appsData.filter(function(a){return a.status==='Pending';}).length;
-      var shortlisted  = appsData.filter(function(a){return a.status==='Shortlisted';}).length;
-      var now          = new Date();
-      var monthApps    = appsData.filter(function(a){var d=new Date(a.timestamp);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();}).length;
+      var stats = data.stats||{};
       document.getElementById('totalJobs').textContent   = jobsData.length;
-      document.getElementById('openJobs').textContent    = 'Open: '+openJobs;
-      document.getElementById('totalApps').textContent   = appsData.length;
-      document.getElementById('pendingApps').textContent = 'Pending: '+pending;
-      document.getElementById('monthApps').textContent   = monthApps;
-      document.getElementById('shortlisted').textContent = shortlisted;
+      document.getElementById('openJobs').textContent    = 'Open: '+(stats.openJobs||0);
+      document.getElementById('totalApps').textContent   = stats.totalApps||0;
+      document.getElementById('pendingApps').textContent = 'Pending: '+(stats.pendingApps||0);
+      document.getElementById('monthApps').textContent   = stats.monthApps||0;
+      document.getElementById('shortlisted').textContent = stats.shortlistedApps||0;
       var recent = appsData.slice(0,5);
       var html = '<table><tr><th>Date</th><th>Name</th><th>Job ID</th><th>Status</th></tr>';
       if(recent.length===0){ html += '<tr class="empty-row"><td colspan="4">No applications yet</td></tr>'; }
@@ -352,7 +364,7 @@ function deleteJobRow(jobId){
 
 
 function loadApplications(){
-  fetch('/api/admin-dashboard-data', {headers: adminHeaders()})
+  fetch('/api/admin-dashboard-data?view=applications&page='+applicationsPage, {headers: adminHeaders()})
     .then(function(r){ return r.json(); })
     .then(function(data){
       var apps = data.apps||[];
@@ -381,14 +393,62 @@ function loadApplications(){
       }); }
       html += '</table>';
       document.getElementById('applicationsTable').innerHTML = html;
+      var totalPages = Math.max(1, Math.ceil((data.appsTotal||0)/(data.pageSize||25)));
+      var pager = document.getElementById('applicationsPagination');
+      pager.innerHTML = '<span>Page '+data.page+' of '+totalPages+' ('+(data.appsTotal||0)+' applications)</span>'+
+        '<button class="btn-primary" id="appsPrev"'+(data.page<=1?' disabled':'')+'>Previous</button>'+
+        '<button class="btn-primary" id="appsNext"'+(data.page>=totalPages?' disabled':'')+'>Next</button>';
+      document.getElementById('appsPrev').addEventListener('click',function(){applicationsPage--;loadApplications();});
+      document.getElementById('appsNext').addEventListener('click',function(){applicationsPage++;loadApplications();});
     })
-    .catch(function(e){document.getElementById('applicationsTable').innerHTML='<p style="color:#f87171;padding:20px;">Error: '+escHtml(e.message||e)+'</p>';});
+    .catch(function(e){
+      document.getElementById('applicationsTable').innerHTML='<p style="color:#f87171;padding:20px;">Error: '+escHtml(e.message||e)+'</p>';
+      document.getElementById('applicationsPagination').textContent='';
+    });
 }
 
 function updateAppStatus(applicationId,status){
   fetch('/api/admin-update-application-status', {method:'POST',headers:adminHeaders({'Content-Type':'application/json'}),body:JSON.stringify({applicationId:applicationId,status:status})})
     .then(function(r){return r.json();})
     .then(function(res){if(res.success)loadApplications();else alert('Error: '+res.message);})
+    .catch(function(e){alert(e.message||e);});
+}
+
+function loadContactMessages(){
+  fetch('/api/get-contact-messages', {headers: adminHeaders()})
+    .then(function(r){return r.json();})
+    .then(function(data){
+      var messages=data.messages||[];
+      var html='<table><tr><th>Received</th><th>From</th><th>Enquiry</th><th>Message</th><th>Action</th></tr>';
+      if(!messages.length){
+        html+='<tr class="empty-row"><td colspan="5">No unreplied enquiries.</td></tr>';
+      } else {
+        messages.forEach(function(message){
+          html+='<tr><td>'+escHtml(message.created_at||'—')+'</td><td><strong>'+escHtml(message.name)+'</strong>';
+          if(message.organisation)html+='<br>'+escHtml(message.organisation);
+          html+='<br><a href="mailto:'+escHtml(message.email)+'">'+escHtml(message.email)+'</a></td>';
+          html+='<td>'+escHtml(message.enquiry||'—')+'</td><td>'+escHtml(message.message)+'</td>';
+          html+='<td><button class="btn-success mark-replied" data-id="'+Number(message.id)+'">Mark replied</button></td></tr>';
+        });
+      }
+      var container=document.getElementById('contactsTable');
+      container.innerHTML=html;
+      container.querySelectorAll('.mark-replied').forEach(function(button){
+        button.addEventListener('click',function(){markContactReplied(button.getAttribute('data-id'));});
+      });
+    })
+    .catch(function(e){document.getElementById('contactsTable').innerHTML='<p style="color:#f87171;padding:20px;">Error: '+escHtml(e.message||e)+'</p>';});
+}
+
+function markContactReplied(id){
+  if(!confirm('Mark this enquiry replied? Do this after sending your reply outside the portal.'))return;
+  fetch('/api/mark-contact-replied', {
+    method:'POST',
+    headers:adminHeaders({'Content-Type':'application/json'}),
+    body:JSON.stringify({id:id})
+  })
+    .then(function(r){return r.json();})
+    .then(function(res){if(res.success)loadContactMessages();else alert('Error: '+res.message);})
     .catch(function(e){alert(e.message||e);});
 }
 

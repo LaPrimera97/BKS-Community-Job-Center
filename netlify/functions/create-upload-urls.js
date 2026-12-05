@@ -3,6 +3,8 @@ const { supabase } = require('./lib/supabaseClient');
 const { requireUser, issueUploadTicket } = require('./lib/tokens');
 const { isValidSouthAfricanId } = require('./lib/saId');
 const { checkDeclaredFile } = require('./lib/uploads');
+const { isJobCurrentlyOpen } = require('./lib/jobDates');
+const { normalizedName } = require('./lib/applicationInput');
 const { clientIp, checkAndRecordHit, ONE_HOUR } = require('./lib/rateLimit');
 
 exports.handler = async function (event) {
@@ -12,7 +14,7 @@ exports.handler = async function (event) {
 
   try {
     const body = JSON.parse(event.body || '{}');
-    const name = (body.name || '').toString().trim();
+    const name = normalizedName(body.name);
     const jobId = (body.jobId || '').toString().trim();
     const idStr = (body.idNumber || '').toString().replace(/\D/g, '');
 
@@ -24,11 +26,11 @@ exports.handler = async function (event) {
     }
     const { data: job, error: jobError } = await supabase
       .from('jobs')
-      .select('id,status')
+      .select('id,status,closing')
       .eq('id', jobId)
       .maybeSingle();
     if (jobError) throw jobError;
-    if (!job || job.status !== 'Open') {
+    if (!isJobCurrentlyOpen(job)) {
       return respond(400, { success: false, message: 'This position is no longer open.' });
     }
 
@@ -75,6 +77,7 @@ exports.handler = async function (event) {
       cv_path: cvPath,
       id_path: idPath,
       residence_path: residencePath,
+      folder_path: folder,
       id_number: idStr,
       job_id: jobId,
       user_email: requireUser(event)

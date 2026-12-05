@@ -1,6 +1,7 @@
 const { supabase } = require('./lib/supabaseClient');
 const { requireAdmin } = require('./lib/adminAuth');
 const { JOB_STATUSES, isAllowedStatus } = require('./lib/statuses');
+const { isJobCurrentlyOpen } = require('./lib/jobDates');
 
 exports.handler = async function (event) {
   if (event.httpMethod !== 'POST') {
@@ -19,6 +20,18 @@ exports.handler = async function (event) {
     }
     if (!isAllowedStatus(status, JOB_STATUSES)) {
       return respond(400, { success: false, message: 'Job status must be Open or Closed.' });
+    }
+    if (status === 'Open') {
+      const { data: job, error: jobError } = await supabase
+        .from('jobs')
+        .select('status,closing')
+        .eq('id', jobId)
+        .maybeSingle();
+      if (jobError) throw jobError;
+      if (!job) return respond(404, { success: false, message: 'Job not found.' });
+      if (!isJobCurrentlyOpen({ status, closing: job.closing })) {
+        return respond(400, { success: false, message: 'This job has expired and cannot be reopened.' });
+      }
     }
 
     const { error } = await supabase.from('jobs').update({ status }).eq('id', jobId);

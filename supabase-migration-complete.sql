@@ -104,6 +104,7 @@ create table if not exists rate_limits (
   created_at timestamptz not null default now()
 );
 create index if not exists rate_limits_key_created_idx on rate_limits (key, created_at);
+create index if not exists rate_limits_created_at_idx on rate_limits (created_at);
 alter table rate_limits enable row level security;
 
 create table if not exists upload_tickets (
@@ -119,6 +120,11 @@ create table if not exists upload_tickets (
 );
 create index if not exists upload_tickets_created_idx on upload_tickets (created_at);
 alter table upload_tickets enable row level security;
+alter table upload_tickets add column if not exists folder_path text;
+alter table contact_messages add column if not exists replied_at timestamptz;
+create index if not exists contact_messages_replied_at_idx on contact_messages (replied_at, created_at);
+create index if not exists applications_submitted_at_idx on applications (submitted_at);
+create index if not exists application_events_created_at_idx on application_events (created_at);
 
 create or replace function check_rate_limit(
   p_key text,
@@ -171,10 +177,132 @@ begin
 end;
 $$;
 
+create or replace function submit_application(
+  p_nonce text,
+  p_name text,
+  p_id_number text,
+  p_phone text,
+  p_email text,
+  p_gender text,
+  p_consent_version text
+)
+returns bigint
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  ticket upload_tickets%rowtype;
+  job_record jobs%rowtype;
+  application_id bigint;
+begin
+  select * into ticket
+  from upload_tickets
+  where nonce = p_nonce
+  for update;
+
+  if not found or ticket.consumed_at is not null
+      or ticket.created_at < now() - interval '30 minutes' then
+    raise exception 'Upload session expired' using errcode = 'P0001';
+  end if;
+
+  if ticket.id_number is distinct from p_id_number
+      or ticket.job_id is null
+      or ticket.folder_path is null
+      or p_name is null
+      or length(trim(p_name)) not between 1 and 100
+      or p_phone is null
+      or p_phone !~ '^[0-9]{10}$'
+      or p_gender is null
+      or p_gender not in ('Male', 'Female')
+      or p_consent_version is null then
+    raise exception 'Application details are invalid' using errcode = 'P0001';
+  end if;
+
+  select * into job_record
+  from jobs
+  where id = ticket.job_id
+  for share;
+
+  if not found or job_record.status <> 'Open'
+      or job_record.closing !~ '^\d{4}-\d{2}-\d{2}$'
+      or job_record.closing::date < timezone('Africa/Johannesburg', now())::date then
+    raise exception 'Position is no longer open' using errcode = 'P0001';
+  end if;
+
+  insert into applications (
+    name, id_number, phone, email, user_email, gender, job_id,
+    cv_url, id_url, residence_url, folder_url, status, consent_at, consent_version
+  ) values (
+    trim(p_name), p_id_number, p_phone, coalesce(p_email, ''),
+    ticket.user_email, p_gender, ticket.job_id,
+    ticket.cv_path, ticket.id_path, ticket.residence_path,
+    ticket.folder_path, 'Pending', now(), p_consent_version
+  ) returning id into application_id;
+
+  insert into application_events (
+    applicant_email, user_email, applicant_name, job_id, event_type, detail, triggered_by
+  ) values (
+    coalesce(p_email, ''), ticket.user_email, trim(p_name), ticket.job_id,
+    'Submitted', 'Application submitted for: ' || job_record.title, 'Applicant'
+  );
+
+  update upload_tickets set consumed_at = now() where nonce = p_nonce;
+
+  return application_id;
+end;
+$$;
+
+create or replace function change_application_status(
+  p_application_id bigint,
+  p_status text
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  application applications%rowtype;
+begin
+  if p_status is null or p_status not in ('Pending', 'Reviewed', 'Shortlisted', 'Rejected') then
+    raise exception 'Invalid application status' using errcode = 'P0001';
+  end if;
+
+  select * into application
+  from applications
+  where id = p_application_id
+  for update;
+
+  if not found then
+    return false;
+  end if;
+
+  if application.status = p_status then
+    return true;
+  end if;
+
+  update applications set status = p_status where id = p_application_id;
+
+  insert into application_events (
+    applicant_email, user_email, applicant_name, job_id, event_type, detail, triggered_by
+  ) values (
+    lower(application.email), application.user_email, application.name,
+    application.job_id, 'StatusChanged', 'Status updated to: ' || p_status, 'Admin'
+  );
+
+  return true;
+end;
+$$;
+
 revoke all on function check_rate_limit(text, integer, integer) from public;
 revoke all on function consume_upload_ticket(text) from public;
+revoke all on function submit_application(text, text, text, text, text, text, text) from public;
+revoke all on function change_application_status(bigint, text) from public;
 grant execute on function check_rate_limit(text, integer, integer) to service_role;
 grant execute on function consume_upload_ticket(text) to service_role;
+grant execute on function submit_application(text, text, text, text, text, text, text) to service_role;
+grant execute on function change_application_status(bigint, text) to service_role;
 
 insert into storage.buckets (id, name, public)
 values ('applications', 'applications', false)

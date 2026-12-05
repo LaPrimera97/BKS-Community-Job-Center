@@ -21,25 +21,12 @@ exports.handler = async function (event) {
       return respond(400, { success: false, message: 'Invalid application status.' });
     }
 
-    const { data: app, error: updateErr } = await supabase
-      .from('applications')
-      .update({ status })
-      .eq('id', applicationId)
-      .select()
-      .single();
-
-    if (updateErr) throw updateErr;
-
-    await supabase.from('application_events').insert({
-      applicant_email: (app.email || '').toLowerCase(),
-      user_email: app.user_email || null,
-      applicant_name: app.name || '',
-      job_id: app.job_id || '',
-      event_type: 'StatusChanged',
-      detail: 'Status updated to: ' + status,
-      triggered_by: 'Admin'
+    const { data: updated, error: updateErr } = await supabase.rpc('change_application_status', {
+      p_application_id: applicationId,
+      p_status: status
     });
-
+    if (updateErr) throw updateErr;
+    if (updated !== true) return respond(404, { success: false, message: 'Application not found.' });
 
     return respond(200, { success: true });
 

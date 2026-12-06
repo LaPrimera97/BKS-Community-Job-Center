@@ -1,6 +1,7 @@
 const { supabase } = require('./lib/supabaseClient');
 const { requireAdmin } = require('./lib/adminAuth');
 const { isJobCurrentlyOpen } = require('./lib/jobDates');
+const { applyApplicationFilters, applyApplicationSort } = require('./lib/applicationFilters');
 
 const APPLICATION_PAGE_SIZE = 25;
 
@@ -80,11 +81,11 @@ async function getApplicationsPage(params) {
     ? Math.min(requestedPage, 100000)
     : 1;
   const start = (page - 1) * APPLICATION_PAGE_SIZE;
-  const { data: apps, count, error } = await supabase
+  let query = supabase
     .from('applications')
-    .select('id,submitted_at,name,phone,email,gender,job_id,status,cv_url,id_url,residence_url', { count: 'exact' })
-    .order('submitted_at', { ascending: false })
-    .range(start, start + APPLICATION_PAGE_SIZE - 1);
+    .select('id,submitted_at,name,phone,email,gender,job_id,status,cv_url,id_url,residence_url', { count: 'exact' });
+  query = applyApplicationSort(applyApplicationFilters(query, params), params && params.sort);
+  const { data: apps, count, error } = await query.range(start, start + APPLICATION_PAGE_SIZE - 1);
   if (error) throw error;
 
   const formattedApps = await Promise.all((apps || []).map(async app => ({

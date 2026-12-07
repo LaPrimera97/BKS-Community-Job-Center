@@ -1,0 +1,17 @@
+.site-header, .site-footer { background: #050806 !important; }
+.site-header { box-shadow: none !important; border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important; }
+.hero-strip { background: #050806 !important; border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important; }
+.hdr-back, .lang-switcher, .signout-btn, .elapsed-chip, .s-pill { border-radius: 6px !important; }
+.btn-green, .btn-ghost { border-radius: 6px !important; background-image: none !important; box-shadow: none !important; transform: none !important; }
+.btn-green { background: var(--green-mid) !important; }
+.btn-green:hover { background: var(--green-dark) !important; }
+.sum-card:hover, .app-card:hover { transform: none !important; box-shadow: none !important; }
+.app-card, .empty-state, .signin-wall, .welcome-bar, .wall-icon, .paper, .contact-box { border-radius: 6px !important; }
+.step.st-done .step-circle, .step.st-active .step-circle, .step.st-rejected .step-circle { background-image: none !important; box-shadow: none !important; animation: none !important; }
+.step.st-done .step-circle { background: var(--green-vivid) !important; }
+.step.st-active .step-circle { background: var(--green-dark) !important; }
+.step.st-rejected .step-circle { background: #b4372d !important; }
+.step-bar.done { background: var(--green-vivid) !important; }
+.sec-heading::after { height: 1px !important; background: rgba(29, 158, 117, 0.55) !important; }
+.signin-wall { box-shadow: none !important; }
+.form-group input:focus, .form-group select:focus { box-shadow: none !important; }

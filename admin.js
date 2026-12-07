@@ -232,7 +232,7 @@
       days.forEach(function (x) { if (x.d.getTime() === t.getTime()) x.n++; });
     });
     var max = Math.max(4, Math.max.apply(null, days.map(function (x) { return x.n; })));
-    var svg = '<svg viewBox="0 0 560 150" role="img" aria-label="Applications per day for the last 14 days"><line x1="0" y1="120.5" x2="560" y2="120.5" stroke="#e4dfd4"/>';
+    var svg = '<svg viewBox="0 0 560 150" role="img" aria-label="Applications per day for the last 14 days"><line x1="0" y1="120.5" x2="560" y2="120.5" stroke="rgba(255,255,255,0.12)"/>';
     days.forEach(function (x, idx) {
       var h = Math.round((x.n / max) * 100), bx = idx * 40 + 6;
       svg += '<rect x="' + bx + '" y="' + (120 - h) + '" width="28" height="' + h + '" rx="2" fill="#1D9E75"/>';

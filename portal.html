@@ -9,6 +9,7 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
 <script>window.__jobsReq=fetch('/api/get-jobs').then(function(r){if(!r.ok)throw new Error('jobs');return r.json();});window.__jobsReq.catch(function(){});</script>
 <link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="preload" as="image" href="/images/hero-lattice.webp" type="image/webp" fetchpriority="high">
 <title>BKS Community Job Center</title>
 <style>
 
@@ -256,6 +257,39 @@ body {
 }
 
 
+.hero-art {
+  position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+  background: radial-gradient(52% 58% at 74% 40%, rgba(29, 158, 117, 0.15), rgba(0, 0, 0, 0) 72%);
+}
+.hero-art img {
+  position: absolute; right: -6%; top: 46%;
+  height: min(94vh, 900px); width: auto; max-width: none;
+  transform: translateY(-50%);
+  mix-blend-mode: screen; user-select: none;
+}
+.hero-art::after {
+  content: ""; position: absolute; inset: 0;
+  background:
+    linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.86) 26%, rgba(0, 0, 0, 0) 58%),
+    linear-gradient(0deg, #000 0%, rgba(0, 0, 0, 0) 34%);
+}
+@media (min-width: 769px) and (prefers-reduced-motion: no-preference) {
+  .hero-art img { animation: latticeDrift 22s ease-in-out infinite; }
+}
+@keyframes latticeDrift {
+  0%, 100% { transform: translateY(-50%); }
+  50% { transform: translateY(-48%); }
+}
+@media (max-width: 768px) {
+  .hero { align-items: flex-end; }
+  .hero-art img { height: auto; width: 106vw; right: 50%; top: 31%; transform: translate(50%, -50%); opacity: 0.9; }
+  .hero-art::after {
+    background:
+      linear-gradient(0deg, #000 0%, rgba(0, 0, 0, 0.92) 40%, rgba(0, 0, 0, 0) 68%),
+      linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0) 22%);
+  }
+}
+
 .container { max-width: 1100px; margin: 0 auto; padding: 0 32px; }
 .section { padding: 96px 0; position: relative; overflow: hidden; }
 
@@ -490,71 +524,73 @@ footer .container { position: relative; z-index: 2; }
 
 .loc-gate {
   display: none; position: fixed; inset: 0;
-  background: rgba(2, 26, 16, 0.82); z-index: 30000;
+  background: rgba(0, 0, 0, 0.86); z-index: 30000;
   align-items: center; justify-content: center; padding: 20px;
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   overflow-y: auto;
 }
 .loc-gate.open { display: flex; animation: modalFadeIn 0.3s ease both; }
 .loc-box {
-  background: #fff; border-radius: 10px;
-  max-width: 440px; width: 100%; margin: auto;
-  padding: 36px 32px 28px; text-align: center;
+  background: #0b0c0b; color: #f2f1ec;
+  border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 6px;
+  max-width: 460px; width: 100%; margin: auto;
+  padding: 40px 36px 30px; text-align: left;
   animation: modalSlideUp 0.36s cubic-bezier(.4,0,.2,1) both;
-  box-shadow: 0 32px 80px rgba(0,0,0,.38), 0 0 0 1px rgba(4,59,40,.06);
 }
-.loc-icon {
-  width: 60px; height: 60px; margin: 0 auto 18px;
-  border-radius: 50%; display: flex; align-items: center; justify-content: center;
-  background: #e8f6ef; color: var(--green-vivid);
-}
-.loc-icon svg { width: 28px; height: 28px; }
-.loc-icon.alert { background: #fdecec; color: #c0392b; }
 .loc-eyebrow {
-  display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.14em;
-  text-transform: uppercase; color: var(--green-vivid); margin-bottom: 8px;
+  display: block; font-family: 'Space Mono', ui-monospace, monospace;
+  font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 14px;
 }
 .loc-box h2 {
-  font-family: var(--font-display); font-size: 24px; line-height: 1.2;
-  font-weight: 700; color: var(--green-dark); margin-bottom: 10px;
-  letter-spacing: -0.015em;
+  font-family: var(--font-display); font-size: 26px; line-height: 1.15;
+  font-weight: 700; color: #f6f5f0; margin-bottom: 12px; letter-spacing: -0.02em;
 }
-.loc-box p { font-size: 14.5px; color: var(--muted); line-height: 1.65; margin-bottom: 20px; }
-.loc-notice {
-  text-align: left; background: #fff8e6; border: 1px solid #f1dc9c;
-  border-left: 4px solid #e0a800; border-radius: 12px;
-  padding: 14px 16px; margin-bottom: 22px;
+.loc-box p { font-size: 14.5px; color: rgba(242, 241, 236, 0.68); line-height: 1.65; margin-bottom: 22px; }
+.loc-box p strong { color: #f6f5f0; font-weight: 600; }
+
+.status-note {
+  display: grid; grid-template-columns: 210px 1fr; column-gap: 28px; align-items: baseline;
+  padding: 16px 0; margin: 0 0 28px; max-width: 760px;
+  border-top: 1px solid rgba(4, 46, 36, 0.24); border-bottom: 1px solid rgba(4, 46, 36, 0.24);
+  position: relative; z-index: 2;
 }
-.loc-notice-head {
-  display: flex; align-items: center; gap: 8px;
-  font-size: 12px; font-weight: 700; letter-spacing: 0.06em;
-  text-transform: uppercase; color: #8a6500; margin-bottom: 6px;
+.status-label {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: 'Space Mono', ui-monospace, monospace; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase; color: var(--green-dark);
 }
-.loc-notice-head svg { width: 16px; height: 16px; flex: none; }
-.loc-box .loc-notice p { font-size: 13px; line-height: 1.6; color: #5c4a14; margin: 0; }
-.jobs-notice { max-width: 760px; margin: 0 0 28px; position: relative; z-index: 2; }
-.jobs-notice p { font-size: 13.5px; line-height: 1.6; color: #5c4a14; margin: 0; }
+.status-dot { width: 8px; height: 8px; border-radius: 50%; border: 2px solid #9a5b00; flex: none; }
+.status-note p { margin: 0; font-size: 14px; line-height: 1.65; color: #33423a; }
+.loc-box .status-note {
+  grid-template-columns: 1fr; row-gap: 8px; margin: 0 0 24px; padding: 14px 0;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+.loc-box .status-label { color: #f2f1ec; }
+.loc-box .status-dot { border-color: #e8a33d; }
+.loc-box .status-note p { margin: 0; font-size: 13px; color: rgba(242, 241, 236, 0.62); }
+@media (max-width: 640px) { .status-note { grid-template-columns: 1fr; row-gap: 6px; } }
 .loc-allow-btn {
   width: 100%;
-  background: var(--green-mid);
-  color: #fff; padding: 14px; border: none;
+  background: var(--gold);
+  color: #0b0c0b; padding: 14px; border: none;
   border-radius: var(--radius-md); font-weight: 700; font-size: 15px;
   cursor: pointer; font-family: var(--font-body);
   transition: background var(--transition-fast);
 }
 .loc-allow-btn:hover {
-  background: var(--green-dark);
+  background: #ffe14d;
 }
 .loc-allow-btn:disabled { opacity: .7; cursor: wait; transform: none; }
 .loc-skip {
-  margin-top: 12px; padding: 10px 12px; background: none; border: none;
-  font-family: var(--font-body); font-size: 13px; font-weight: 500; color: #6b736f;
+  margin-top: 12px; padding: 10px 0; background: none; border: none;
+  font-family: var(--font-body); font-size: 13px; font-weight: 500; color: rgba(242, 241, 236, 0.55);
   cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
 }
-.loc-skip:hover { color: var(--green-dark); }
+.loc-skip:hover { color: #f6f5f0; }
 @media (max-width: 480px) {
   .loc-gate { padding: 14px; }
-  .loc-box { padding: 28px 22px 22px; border-radius: 20px; }
+  .loc-box { padding: 30px 22px 22px; }
   .loc-box h2 { font-size: 22px; }
 }
 
@@ -967,17 +1003,11 @@ footer .container { position: relative; z-index: 2; }
 
 <div class="loc-gate" id="locGate" role="dialog" aria-modal="true" aria-labelledby="locTitle">
   <div class="loc-box" id="locBox">
-    <div class="loc-icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>
-    </div>
     <span class="loc-eyebrow" data-i18n="locEyebrow">Eligibility check</span>
     <h2 id="locTitle" data-i18n="locTitle">Location Verification</h2>
     <p><span data-i18n-html="locBody">This portal is exclusively for residents of <strong>Atok, Ga-Selepe and the 0749 area</strong>. Please allow location access to confirm you are in the eligible area.</span></p>
-    <div class="loc-notice" role="note">
-      <div class="loc-notice-head">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-        <span data-i18n="locNoticeTitle">Not currently operating</span>
-      </div>
+    <div class="status-note" role="note">
+      <span class="status-label"><i class="status-dot" aria-hidden="true"></i><span data-i18n="locNoticeTitle">Not currently operating</span></span>
       <p data-i18n="locNoticeBody">BKS is built and online, but it is not yet in operation. No mining partner has endorsed or piloted the platform, so no real job allocations are being made through it.</p>
     </div>
     <button class="loc-allow-btn" id="locAllowBtn" type="button" data-i18n="locAllow">Allow Location Access</button>
@@ -986,6 +1016,7 @@ footer .container { position: relative; z-index: 2; }
 </div>
 
 <div class="hero">
+  <div class="hero-art" aria-hidden="true"><img src="/images/hero-lattice.webp" width="1150" height="1200" alt="" decoding="async" fetchpriority="high"></div>
   <nav class="hero-nav">
     <div class="nav-links" id="navLinks">
       <a href="#" data-i18n="navHome">Home</a>
@@ -1037,11 +1068,8 @@ footer .container { position: relative; z-index: 2; }
   <div class="container">
     <h2 class="section-title" data-i18n="jobsTitle">Current Job Openings</h2>
     <p class="section-subtitle" data-i18n="jobsSub">Jobs allocated for local communities — fair, transparent, and merit-based</p>
-    <div class="loc-notice jobs-notice" role="note">
-      <div class="loc-notice-head">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-        <span data-i18n="locNoticeTitle">Not currently operating</span>
-      </div>
+    <div class="status-note" role="note">
+      <span class="status-label"><i class="status-dot" aria-hidden="true"></i><span data-i18n="locNoticeTitle">Not currently operating</span></span>
       <p data-i18n="locNoticeBody">BKS is built and online, but it is not yet in operation. No mining partner has endorsed or piloted the platform, so no real job allocations are being made through it.</p>
     </div>
     <div class="jobs-filter">

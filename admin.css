@@ -41,10 +41,11 @@ h1, h2, h3 { color: var(--ink-strong); }
 .login-card h1 span { color: var(--gold); font-weight: 500; }
 .login-card p { color: var(--muted); margin: 6px 0 26px; }
 .login-card label { display: block; font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
-.login-card input { width: 100%; padding: 12px 14px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--field); margin-bottom: 14px; }
+.login-card input { width: 100%; padding: 12px 14px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--field); margin-bottom: 18px; }
 .login-card input:focus { outline: none; border-color: var(--emerald-soft); }
 .login-card .btn { width: 100%; justify-content: center; padding: 12px; }
-.login-error { color: var(--danger); font-size: 13px; margin-bottom: 12px; min-height: 18px; }
+.login-error { color: var(--danger); font-size: 13px; }
+.login-error:not(:empty) { margin: -6px 0 14px; }
 .login-back { display: block; text-align: center; margin-top: 20px; color: var(--muted); font-size: 13px; }
 .login-back:hover { color: var(--ink-strong); }
 
@@ -255,9 +256,16 @@ td .sub { display: block; color: var(--muted); font-size: 12px; }
   .composer textarea { min-height: 84px; }
   .composer .to { grid-template-columns: 52px 1fr; }
   .kv { grid-template-columns: 90px 1fr; }
-  #loginScreen::before { background-position: center 12%; background-size: auto 70%; opacity: 0.55; }
-  #loginScreen::after { background: linear-gradient(0deg, #000 25%, rgba(0, 0, 0, 0.2) 100%); }
+  #loginScreen { align-items: flex-end; padding: 20px 16px 28px; }
+  #loginScreen::before { background-position: center 3%; background-size: auto 50%; opacity: 0.85; }
+  #loginScreen::after { background: linear-gradient(0deg, #000 16%, rgba(0, 0, 0, 0) 58%); }
+  .login-card { padding: 28px 24px; max-width: 440px; }
 }
 
 .cell-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .notice.block { margin-bottom: 16px; }
+
+@media (max-width: 900px) and (max-height: 600px) {
+  #loginScreen { align-items: center; }
+  #loginScreen::before { background-position: right 4% center; background-size: auto 90%; opacity: 0.5; }
+}

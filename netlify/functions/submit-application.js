@@ -5,7 +5,7 @@ const { MAX_BYTES, extensionOf, matchesSignature } = require('./lib/uploads');
 const { isJobCurrentlyOpen } = require('./lib/jobDates');
 const { normalizedName, normalizedPhone, normalizedEmail } = require('./lib/applicationInput');
 
-const PRIVACY_NOTICE_VERSION = '2026-12-04';
+const PRIVACY_NOTICE_VERSION = '2026-12-05';
 
 exports.handler = createHandler();
 exports.createHandler = createHandler;

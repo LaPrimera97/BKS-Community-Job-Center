@@ -28,7 +28,7 @@ Requires Docker.
 ```bash
    cp .env.example .env
 ```
-   Set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_PASSWORD`, and `TOKEN_SECRET` (a random string of at least 32 characters) in `.env`.
+   Set `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ADMIN_PASSWORD`, and `TOKEN_SECRET` (a random string of at least 32 characters) in `.env`. To send replies to contact enquiries from the admin portal, also set `RESEND_API_KEY`, `MAIL_FROM` and `MAIL_REPLY_TO`.
 
 2. Start the app:
 ```bash
